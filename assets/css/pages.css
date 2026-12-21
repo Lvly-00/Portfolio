@@ -1015,6 +1015,11 @@
   overflow: hidden;
 }
 
+/* Keep the visual column the wider one when the layout is mirrored. */
+.project-showcase--reverse {
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+}
+
 .project-showcase--reverse .project-showcase__visual {
   order: 2;
 }
@@ -1128,6 +1133,11 @@
   font-style: italic;
   font-weight: 500;
   letter-spacing: 0.02em;
+}
+
+/* Long project names that would otherwise wrap onto three lines */
+.project-title--long {
+  font-size: clamp(1.65rem, 2.8vw, 2.5rem);
 }
 
 .project-sub {
@@ -1265,6 +1275,7 @@
 /* Ride Companion — store app icon as the cover, portrait Play Store
    screenshots in a five-up strip that collapses to two columns on phones. */
 .project-showcase__cover--app {
+  flex: 1 0 auto;
   background:
     radial-gradient(circle at 50% 42%, rgba(243, 104, 36, 0.3), transparent 58%),
     linear-gradient(160deg, #102a86 0%, #081542 72%);
@@ -1286,6 +1297,7 @@
 /* Project AERIS — full desktop dashboard screenshot as the cover (contained so
    the UI is not cropped) and three phone screenshots in a portrait trio. */
 .project-showcase__cover--ui {
+  flex: 1 0 auto;
   background: #070709;
 }
 
@@ -1304,6 +1316,14 @@
 
 .project-gallery--phones .gallery-thumb img {
   object-position: top center;
+}
+
+/* Beside the text column there is room to give the Ride Companion app icon a
+   taller cover, so the visual column reaches the same depth as the write-up. */
+@media (min-width: 1241px) {
+  .project-showcase__cover--app {
+    aspect-ratio: 1 / 1;
+  }
 }
 
 .project-grid {
@@ -3307,6 +3327,23 @@ a.channel-card:hover {
 /* --------------------------------------------------------------------------
    Responsive
    -------------------------------------------------------------------------- */
+
+@media (max-width: 1240px) {
+  .project-showcase {
+    grid-template-columns: 1fr;
+  }
+
+  .project-showcase--reverse .project-showcase__visual {
+    order: 0;
+  }
+
+  .project-showcase__visual,
+  .project-showcase--reverse .project-showcase__visual {
+    border-right: 0;
+    border-left: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
 
 @media (max-width: 1040px) {
   .archive-intro {
