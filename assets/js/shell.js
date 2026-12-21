@@ -62,8 +62,8 @@
     if (!host) return;
     host.innerHTML = `
       <header class="site-header${isHome ? ' site-header--home' : ''}" id="lvly-header">
-        <a class="brand" href="index.html" aria-label="LVLY — return to the entrance">
-          <span class="brand__mark">LVLY</span>
+        <a class="brand" href="index.html" aria-label="lvlypintes — return to the entrance">
+          <span class="brand__mark">lvlypintes</span>
           <span class="brand__sub">Artist / Developer</span>
         </a>
         <div class="header-actions">
@@ -109,7 +109,7 @@
       </button>
       <div class="menu-overlay__aside">
         <div>
-          <div class="menu-overlay__sigil" aria-hidden="true"><span>LVLY</span></div>
+          <div class="menu-overlay__sigil" aria-hidden="true"><span>lvlypintes</span></div>
           <h2>Six hands.<br>Six chapters.</h2>
           <p>Every path leads somewhere different. Choose the one that calls to you.</p>
         </div>
@@ -140,7 +140,7 @@
             </nav>
           </div>
           <div class="site-footer__bottom">
-            <span>© <span data-year></span> LVLY · Codex Noctis</span>
+            <span>© <span data-year></span> lvlypintes · Codex Noctis</span>
             <span>Effort never betrays you.</span>
           </div>
         </div>
@@ -153,7 +153,7 @@
       const veil = document.createElement('div');
       veil.className = 'page-veil';
       veil.setAttribute('aria-hidden', 'true');
-      veil.innerHTML = '<div class="page-veil__inner"><div class="page-veil__sigil"></div><span>LVLY</span></div>';
+      veil.innerHTML = '<div class="page-veil__inner"><div class="page-veil__sigil"></div><span>lvlypintes</span></div>';
       document.body.appendChild(veil);
     }
 

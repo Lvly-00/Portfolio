@@ -11,6 +11,7 @@
   const site = data.site || {};
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const pad = (value) => String(value).padStart(2, '0');
 
   /* ------------------------------------------------------------------------
@@ -391,7 +392,7 @@
         `Email: ${from}`,
         `Project type: ${type}`,
         '',
-        'Sent from the LVLY portfolio contact form.'
+        'Sent from the lvlypintes portfolio contact form.'
       ].join('\r\n');
 
       const mailto = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
@@ -457,7 +458,125 @@
   }
 
   /* ------------------------------------------------------------------------
-     Resume — print button and ?print=1 helper
+     Resume page - the two-sheet pile (Résumé + CV)
+     The selected document sits in front; the other is stacked behind it and
+     peeks out as a second sheet. The download link follows the selection.
+     Use ?doc=cv to land with the CV in front, and ?doc=cv&print=1 to print it.
+     ------------------------------------------------------------------------ */
+
+  const PAPER_DOCS = {
+    resume: {
+      name: 'Résumé',
+      meta: '1 page',
+      download: 'assets/Resume.pdf',
+      downloadLabel: 'Download Résumé · PDF'
+    },
+    cv: {
+      name: 'CV',
+      meta: '3 pages',
+      download: 'assets/CV.pdf',
+      downloadLabel: 'Download CV · PDF'
+    }
+  };
+
+  function initPaperStack() {
+    const root = $('[data-paper-stack]');
+    if (!root) return;
+
+    const tabs = $$('[data-doc-tab]', root);
+    const sheets = $$('[data-doc-sheet]', root);
+    const download = $('[data-doc-download]');
+    const downloadLabel = $('[data-doc-download-label]');
+    const peek = $('[data-doc-peek]');
+    const peekLabel = $('[data-doc-peek-label]');
+    const other = (doc) => (doc === 'cv' ? 'resume' : 'cv');
+
+    function syncUrl(doc) {
+      if (!window.history || !window.history.replaceState) return;
+      try {
+        const url = new URL(window.location.href);
+        if (doc === 'cv') url.searchParams.set('doc', 'cv');
+        else url.searchParams.delete('doc');
+        window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+      } catch (error) {
+        /* file:// or sandboxed contexts may refuse history updates - ignore */
+      }
+    }
+
+    function setActive(doc, options) {
+      const opts = options || {};
+      if (!PAPER_DOCS[doc]) doc = 'resume';
+      root.dataset.active = doc;
+
+      tabs.forEach((tab) => {
+        const selected = tab.dataset.docTab === doc;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      });
+
+      sheets.forEach((sheet) => {
+        const active = sheet.dataset.docSheet === doc;
+        sheet.classList.toggle('resume-sheet--back', !active);
+        sheet.toggleAttribute('inert', !active);
+        if (active) sheet.removeAttribute('aria-hidden');
+        else sheet.setAttribute('aria-hidden', 'true');
+
+        sheet.classList.remove('is-rising');
+        if (active && opts.animate !== false && !reduceMotion.matches) {
+          void sheet.offsetWidth; /* restart the rise animation */
+          sheet.classList.add('is-rising');
+        }
+      });
+
+      const config = PAPER_DOCS[doc];
+      if (download) {
+        download.setAttribute('href', config.download);
+        download.setAttribute('download', '');
+      }
+      if (downloadLabel) downloadLabel.textContent = config.downloadLabel;
+
+      /* The peek edge belongs to the sheet stacked behind - the other document. */
+      const behind = PAPER_DOCS[other(doc)];
+      if (peek) peek.setAttribute('aria-label', `Bring the ${behind.name} to the front`);
+      if (peekLabel) peekLabel.textContent = `${behind.name} · ${behind.meta}`;
+
+      if (opts.url !== false) syncUrl(doc);
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => setActive(tab.dataset.docTab, { animate: true }));
+
+      tab.addEventListener('keydown', (event) => {
+        let nextIndex = null;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = tabs.length - 1;
+        if (nextIndex === null) return;
+        event.preventDefault();
+        tabs[nextIndex].focus();
+        setActive(tabs[nextIndex].dataset.docTab, { animate: true });
+      });
+    });
+
+    sheets.forEach((sheet) => {
+      sheet.addEventListener('animationend', () => sheet.classList.remove('is-rising'));
+    });
+
+    if (peek) {
+      peek.addEventListener('click', () => {
+        setActive(other(root.dataset.active), { animate: true });
+      });
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get('doc');
+    const initial = requested === 'cv' || window.location.hash === '#cv' ? 'cv' : 'resume';
+    setActive(initial, { animate: false, url: false });
+  }
+
+  /* ------------------------------------------------------------------------
+     Resume - print button and ?print=1 helper
      ------------------------------------------------------------------------ */
 
   function initResume() {
@@ -484,6 +603,7 @@
     initLightbox();
     initContact();
     initLinkedIn();
+    initPaperStack();
     initResume();
     if (LVLY.renderReveals) LVLY.renderReveals();
   }

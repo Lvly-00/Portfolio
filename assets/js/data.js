@@ -85,7 +85,7 @@
   ];
 
   const site = {
-    brand: 'LVLY',
+    brand: 'lvlypintes',
     name: 'Lovely',
     role: 'Artist / Developer',
     location: 'Philippines',

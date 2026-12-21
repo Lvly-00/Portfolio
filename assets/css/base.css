@@ -840,10 +840,16 @@ button {
 }
 
 .menu-overlay__sigil span {
+  max-width: 78%;
+  overflow: hidden;
   font-family: var(--font-display);
-  font-size: clamp(1.6rem, 2.8vw, 2.6rem);
+  font-size: clamp(0.6rem, 1.02vw, 1.02rem);
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .menu-overlay__aside h2 {
@@ -1290,6 +1296,11 @@ button {
   .menu-overlay__sigil {
     width: 5.4rem;
     margin-bottom: 0;
+  }
+
+  .menu-overlay__sigil span {
+    max-width: 86%;
+    letter-spacing: 0.03em;
   }
 
   .menu-overlay__aside h2 {

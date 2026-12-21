@@ -1,6 +1,6 @@
-# LVLY — Codex Noctis
+# lvlypintes — Codex Noctis
 
-A dark-gothic, multi-page portfolio for **Lovely Heart Pintes (LVLY)**, Artist / Developer.
+A dark-gothic, multi-page portfolio for **Lovely Heart Pintes (lvlypintes)**, Artist / Developer.
 The homepage is an interactive artwork: six skeletal hands are invisible hotspots that open the six
 chapters of the portfolio. Everything is dependency-free static HTML, CSS, and JavaScript — no build
 step, no bundler, no external CDNs.
@@ -9,7 +9,7 @@ step, no bundler, no external CDNs.
 
 | Hand (artwork position) | Chapter | Page |
 | --- | --- | --- |
-| Top-left | I · The Archive | `archive.html` (+ `resume.html`, `assets/Resume.pdf`) |
+| Top-left | I · The Archive | `archive.html` (+ `resume.html`, `assets/Resume.pdf`, `assets/CV.pdf`) |
 | Top-right | II · The Projects | `projects.html` |
 | Mid-right | III · The Cyber Sanctum | `sanctum.html` |
 | Mid-left | IV · The Laboratory | `laboratory.html` |
@@ -50,6 +50,7 @@ assets/
   js/                   data.js, shell.js, home.js, pages.js
   vendor/gsap.min.js    GSAP 3.12.5 (self-hosted)
   Resume.pdf            Uploaded résumé (PDF, 1 page) for download
+  CV.pdf                Uploaded curriculum vitae (PDF, 3 pages) for download
 scripts/
   generate-art.mjs      Regenerates every SVG concept plate (no dependencies)
 ```
@@ -122,16 +123,25 @@ generator and rerun it.
 ## Résumé / CV
 
 - `resume.html` - on-screen dossier with a **Print / Save as PDF** button (print styles hide the site
-  chrome and output a clean A4 sheet). `resume.html?print=1` opens the print dialog automatically.
-  Its content mirrors the uploaded `assets/Resume.pdf`: contact details from the résumé header,
-  Education, Awards & Achievements, Experience, and Skills.
+  chrome, tabs, and the stacked sheet, and output a clean A4 sheet of whichever document is in
+  front). `resume.html?print=1` opens the print dialog automatically.
+- **Two-sheet pile:** the page holds two paper sheets — the 1-page **Résumé** (in front by default)
+  and the 3-page **CV** stacked behind it, peeking out along the top and right edge. Use the
+  `Résumé` / `CV` tabs (or click the peeking edge) to bring either sheet to the front. The
+  **Download** button follows the sheet in front: `assets/Resume.pdf` ("Download Résumé · PDF") or
+  `assets/CV.pdf` ("Download CV · PDF"). `?doc=cv` opens with the CV in front (also works with
+  `&print=1`); the URL is kept in sync as you switch.
+  - Résumé sheet mirrors `assets/Resume.pdf`: Education, Awards & Achievements, Experience, Skills.
+  - CV sheet mirrors `assets/CV.pdf`: Education, full Awards & Achievements (including listers),
+    Seminars & Certifications, all three experience blocks, and the eight skill groups.
 - `assets/Resume.pdf` - the uploaded résumé PDF (1 page) served by the download buttons on The
-  Archive, The Contracts, the résumé page, and the footer link. To replace it, overwrite
-  `assets/Resume.pdf` with the new file.
+  Archive, The Contracts, and the footer link, and by the résumé page when the Résumé sheet is in
+  front. `assets/CV.pdf` - the uploaded CV PDF (3 pages), served by the résumé page when the CV
+  sheet is in front. To replace either, overwrite the PDF with the new file.
 
-If the résumé changes, update `resume.html`, the STATIC email fallbacks in `contracts.html`, and
-`site.email` in `assets/js/data.js` together. (`assets/CV.pdf` is the longer 3-page CV; it is no
-longer linked from the site.)
+If the résumé or CV changes, update the matching sheet in `resume.html`, the STATIC email fallbacks
+in `contracts.html`, and `site.email` in `assets/js/data.js` together. The per-document download
+paths live in `PAPER_DOCS` in `assets/js/pages.js`.
 
 ## Behaviour notes
 
@@ -170,6 +180,7 @@ longer linked from the site.)
   and final details are marked “available on request”.
 - GMSAMS and Sleepywears.ph live deployments were offline at the time of writing, so only source
   links are shown.
-- `resume.html` now mirrors the uploaded `assets/Resume.pdf` (La Verdad Christian College, BSIS 4th
-  Year, awards, experience, skills, and contact details). If you edit the PDF, update the page to
-  match. The GitHub link in the résumé header is from the site profiles, not the PDF.
+- `resume.html` holds two sheets: the Résumé sheet mirrors `assets/Resume.pdf` and the CV sheet
+  mirrors `assets/CV.pdf` (La Verdad Christian College, BSIS 4th Year, awards, experience, skills,
+  and contact details). If you edit either PDF, update its sheet to match. The GitHub link in the
+  sheet headers is from the site profiles, not the PDFs.

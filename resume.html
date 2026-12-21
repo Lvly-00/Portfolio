@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Résumé &amp; CV — Lovely Heart Pintes · LVLY</title>
-  <meta name="description" content="The résumé of Lovely Heart Pintes (LVLY) — BS Information Systems (BSIS), 4th Year: education, awards &amp; achievements, experience, and skills. View, print, or download.">
+  <title>Résumé &amp; CV — Lovely Heart Pintes · lvlypintes</title>
+  <meta name="description" content="The résumé and CV of Lovely Heart Pintes (lvlypintes) — BS Information Systems (BSIS), 4th Year: education, awards &amp; achievements, experience, and skills. View, print, or download.">
   <meta name="theme-color" content="#050506">
-  <meta property="og:title" content="Résumé &amp; CV — Lovely Heart Pintes · LVLY">
-  <meta property="og:description" content="Education, awards, experience, and skills — the résumé of Lovely Heart Pintes on one clean sheet.">
+  <meta property="og:title" content="Résumé &amp; CV — Lovely Heart Pintes · lvlypintes">
+  <meta property="og:description" content="Education, awards, experience, and skills — the résumé and CV of Lovely Heart Pintes on two stacked sheets.">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="lvlypintes">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
   <link rel="preload" href="assets/fonts/cinzel-decorative-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -29,102 +30,273 @@
       </a>
       <div style="display:flex;flex-wrap:wrap;gap:0.7rem">
         <button class="btn btn--primary" type="button" data-print-trigger>
-          <span>Print / Save as PDF</span>
+          <span data-print-label>Print / Save as PDF</span>
           <svg class="icon icon--arrow" aria-hidden="true" focusable="false"><use href="#icon-arrow-up"></use></svg>
         </button>
-        <a class="btn btn--ghost" href="assets/Resume.pdf" download>
-          <span>Download Résumé · PDF</span>
+        <a class="btn btn--ghost" href="assets/Resume.pdf" download data-doc-download>
+          <span data-doc-download-label>Download Résumé · PDF</span>
           <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"></use></svg>
         </a>
       </div>
     </div>
 
-    <article class="resume-sheet" aria-label="Résumé of Lovely Heart Pintes">
-      <header class="resume-head">
-        <div>
-          <h1 class="resume-head__name">LOVELY HEART PINTES</h1>
-          <p class="resume-head__role">BS Information Systems (BSIS), 4th Year · Artist &amp; Developer</p>
-        </div>
-        <div class="resume-head__contact">
-          <a href="mailto:lovelypintes@gmail.com" data-email>lovelypintes@gmail.com</a>
-          <a href="tel:+639929559256">0992 955 9256</a>
-          <span>Sampaloc, Apalit, Pampanga, 2016</span>
-          <a href="https://github.com/Lvly-00" target="_blank" rel="noopener noreferrer" data-github>github.com/Lvly-00</a>
-        </div>
-      </header>
-
-      <h2>Education</h2>
-      <div class="resume-entry">
-        <div class="resume-entry__head">
-          <h3>La Verdad Christian College</h3>
-          <span class="resume-entry__meta">Apalit, Pampanga</span>
-        </div>
-        <div class="resume-entry__head">
-          <p class="resume-entry__sub">Bachelor of Science in Information Systems (BSIS), 4th Year</p>
-          <span class="resume-entry__meta">April 2027</span>
-        </div>
-        <p>Thesis: <strong>Project AERIS</strong> — AI-Assisted Emergency Response and Incident Surveillance System · <em>In Progress</em></p>
+    <div class="paper-stack" data-paper-stack data-active="resume">
+      <div class="paper-tabs" role="tablist" aria-label="Choose which document to show">
+        <button class="paper-tab" type="button" role="tab" id="paperTabResume" aria-controls="sheetResume" aria-selected="true" tabindex="0" data-doc-tab="resume">
+          <span class="paper-tab__name">Résumé</span>
+          <span class="paper-tab__meta">1 page</span>
+        </button>
+        <button class="paper-tab" type="button" role="tab" id="paperTabCv" aria-controls="sheetCv" aria-selected="false" tabindex="-1" data-doc-tab="cv">
+          <span class="paper-tab__name">CV</span>
+          <span class="paper-tab__meta">3 pages</span>
+        </button>
       </div>
 
-      <h2>Awards &amp; Achievements</h2>
-      <div class="resume-entry">
-        <ul>
-          <li><strong>4th Regional Cybersecurity Conference</strong> — Champion · Holy-Angel University (HAU) · October 2025</li>
-          <li><strong>HACK4GOV</strong> — 1st Place · DICT Region 3 · December 2025</li>
-          <li><strong>Kyokugen: CTF Competition 2026</strong> — 6th Place · A1SBERG · June 2026</li>
-          <li><strong>Central Luzon CTF 2026</strong> — 1st Place · DICT Region 3 &amp; Holy Angel University (HAU) · June 2026</li>
-          <li><strong>SEEN 2026</strong> — 1st Place · Google Developer Group, Polytechnic University of the Philippines (PUP) · June 2026</li>
-          <li><strong>HACK4GOV 5</strong> — 4th Place · DICT Region 3 · October 2026</li>
-        </ul>
+      <div class="paper-stack__pile">
+        <button class="paper-peek" type="button" data-doc-peek aria-label="Bring the CV to the front">
+          <span data-doc-peek-label>CV · 3 pages</span>
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"></use></svg>
+        </button>
+
+        <article class="resume-sheet" id="sheetResume" role="tabpanel" aria-labelledby="paperTabResume" data-doc-sheet="resume" aria-label="Résumé of Lovely Heart Pintes">
+          <header class="resume-head">
+            <div>
+              <h1 class="resume-head__name">LOVELY HEART PINTES</h1>
+              <p class="resume-head__role">BS Information Systems (BSIS), 4th Year · Artist &amp; Developer</p>
+            </div>
+            <div class="resume-head__contact">
+              <a href="mailto:lovelypintes@gmail.com" data-email>lovelypintes@gmail.com</a>
+              <a href="tel:+639929559256">0992 955 9256</a>
+              <span>Sampaloc, Apalit, Pampanga, 2016</span>
+              <a href="https://github.com/Lvly-00" target="_blank" rel="noopener noreferrer" data-github>github.com/Lvly-00</a>
+            </div>
+          </header>
+
+          <h2>Education</h2>
+          <div class="resume-entry">
+            <div class="resume-entry__head">
+              <h3>La Verdad Christian College</h3>
+              <span class="resume-entry__meta">Apalit, Pampanga</span>
+            </div>
+            <div class="resume-entry__head">
+              <p class="resume-entry__sub">Bachelor of Science in Information Systems (BSIS), 4th Year</p>
+              <span class="resume-entry__meta">April 2027</span>
+            </div>
+            <p>Thesis: <strong>Project AERIS</strong> — AI-Assisted Emergency Response and Incident Surveillance System · <em>In Progress</em></p>
+          </div>
+
+          <h2>Awards &amp; Achievements</h2>
+          <div class="resume-entry">
+            <ul>
+              <li><strong>4th Regional Cybersecurity Conference</strong> — Champion · Holy-Angel University (HAU) · October 2025</li>
+              <li><strong>HACK4GOV</strong> — 1st Place · DICT Region 3 · December 2025</li>
+              <li><strong>Kyokugen: CTF Competition 2026</strong> — 6th Place · A1SBERG · June 2026</li>
+              <li><strong>Central Luzon CTF 2026</strong> — 1st Place · DICT Region 3 &amp; Holy Angel University (HAU) · June 2026</li>
+              <li><strong>SEEN 2026</strong> — 1st Place · Google Developer Group, Polytechnic University of the Philippines (PUP) · June 2026</li>
+              <li><strong>HACK4GOV 5</strong> — 4th Place · DICT Region 3 · October 2026</li>
+            </ul>
+          </div>
+
+          <h2>Experience</h2>
+          <div class="resume-entry">
+            <div class="resume-entry__head">
+              <h3>Freelance Frontend Developer</h3>
+              <span class="resume-entry__meta">Remote · May 2025 – January 2026</span>
+            </div>
+
+            <p class="resume-entry__sub"><strong>Loelskiee Photography Portfolio</strong> · October 2025 – January 2026</p>
+            <ul>
+              <li>Designed and developed a responsive photography portfolio website to showcase the client's photography work and visual projects.</li>
+              <li>Implemented an image-focused interface with organized galleries and responsive layouts for desktop and mobile viewing.</li>
+            </ul>
+
+            <p class="resume-entry__sub"><strong>Ride Companion</strong> · May 2025 – July 2026</p>
+            <ul>
+              <li>Developed the frontend of a mobile Ride Companion application for an international client using React Native and Tailwind CSS.</li>
+              <li>Implemented responsive mobile interfaces based on project requirements and design specifications.</li>
+            </ul>
+
+            <p class="resume-entry__sub"><strong>Uniform Detection Website</strong> · May 2025</p>
+            <ul>
+              <li>Developed the frontend of a Uniform Detection Website using React, Mantine UI, and Tailwind CSS.</li>
+              <li>Translated project requirements and design specifications into responsive and user-friendly interfaces.</li>
+              <li>Collaborated with clients/project teams to implement requested features and design revisions.</li>
+            </ul>
+          </div>
+
+          <h2>Skills</h2>
+          <dl class="resume-skills">
+            <dt>Programming Languages</dt>
+            <dd>Python, JavaScript, TypeScript, PHP, SQL</dd>
+            <dt>Frameworks &amp; Libraries</dt>
+            <dd>React, Django REST Framework, FastAPI, Laravel, Tailwind CSS, Mantine UI, Three.js, GSAP</dd>
+            <dt>Web Development</dt>
+            <dd>HTML5, CSS3, REST API Development, Responsive Web Design, Frontend Development, Backend Development, Interactive Web Experiences, 3D Web Development</dd>
+            <dt>AI &amp; Computer Vision</dt>
+            <dd>YOLO, OpenCV, Object Detection, Real-Time Video Processing</dd>
+            <dt>Cybersecurity</dt>
+            <dd>Web Application Security, API Security, Vulnerability Assessment, Capture the Flag (CTF)</dd>
+            <dt>Databases &amp; Infrastructure</dt>
+            <dd>MySQL, PostgreSQL, SQLite, Redis, Docker</dd>
+            <dt>Tools &amp; Software</dt>
+            <dd>Git, GitHub, Figma, Cloudinary, Render, Vercel, Blender, Adobe After Effects, CapCut, Audacity, VS Code</dd>
+          </dl>
+
+          <p class="resume-footnote">Effort never betrays you. — lvlypintes · Codex Noctis</p>
+        </article>
+
+        <article class="resume-sheet resume-sheet--back" id="sheetCv" role="tabpanel" aria-labelledby="paperTabCv" data-doc-sheet="cv" aria-label="Curriculum Vitae of Lovely Heart Pintes" aria-hidden="true" inert>
+          <header class="resume-head">
+            <div>
+              <h1 class="resume-head__name">LOVELY HEART PINTES</h1>
+              <p class="resume-head__role">BS Information Systems (BSIS), 4th Year · Artist &amp; Developer</p>
+            </div>
+            <div class="resume-head__contact">
+              <a href="mailto:lovelypintes@gmail.com" data-email>lovelypintes@gmail.com</a>
+              <a href="tel:+639929559256">0992 955 9256</a>
+              <span>Sampaloc, Apalit, Pampanga, 2016</span>
+              <a href="https://github.com/Lvly-00" target="_blank" rel="noopener noreferrer" data-github>github.com/Lvly-00</a>
+            </div>
+          </header>
+
+          <h2>Education</h2>
+          <div class="resume-entry">
+            <div class="resume-entry__head">
+              <h3>La Verdad Christian College</h3>
+              <span class="resume-entry__meta">Apalit, Pampanga</span>
+            </div>
+            <div class="resume-entry__head">
+              <p class="resume-entry__sub">Bachelor of Science in Information Systems (BSIS), 4th Year</p>
+              <span class="resume-entry__meta">April 2027</span>
+            </div>
+            <p>Thesis: <strong>Project AERIS</strong> — AI-Assisted Emergency Response and Incident Surveillance System · <em>In Progress</em></p>
+          </div>
+
+          <h2>Awards &amp; Achievements</h2>
+          <div class="resume-entry">
+            <ul>
+              <li><strong>4th Regional Cybersecurity Conference</strong> — Champion · Holy-Angel University (HAU) · October 2025</li>
+              <li><strong>HACK4GOV</strong> — 1st Place · DICT Region 3 · December 2025</li>
+              <li><strong>University Capture the Flag (UCTF)</strong> — 37th Place · DICT Region 3 · December 2025</li>
+              <li><strong>Kyokugen: CTF Competition 2026</strong> — 6th Place · A1SBERG · June 2026</li>
+              <li><strong>Central Luzon CTF 2026</strong> — 1st Place · DICT Region 3 &amp; Holy Angel University (HAU) · June 2026</li>
+              <li><strong>SEEN 2026</strong> — 1st Place · Google Developer Group | Polytechnic University of the Philippines (PUP) · June 2026</li>
+              <li><strong>HACK4GOV 5</strong> — 4th Place · DICT Region 3 · October 2026</li>
+              <li><strong>Hackercup</strong> — Delegate · De La Salle University · June 2026</li>
+              <li><strong>IRCITE IT Marketing Competition</strong> — Delegate · Bulacan State University (BULSU) · March 2025</li>
+              <li><strong>IRCITE Short Animation Competition</strong> — Champion · Bulacan State University (BULSU) · March 2026</li>
+              <li><strong>ICT Week Cybersecurity Team Competition</strong> — Champion · La Verdad Christian College (LVCC) · July 2025</li>
+              <li><strong>ICT Week Computer Programming Competition</strong> — 1st Place · La Verdad Christian College (LVCC) · July 2024</li>
+              <li><strong>Intramurals Logo Making Competition</strong> — 1st Place · La Verdad Christian College (LVCC) · January 2026</li>
+              <li><strong>Dean's Lister</strong> — GWA 1.46 · 1st Year 1st Semester · La Verdad Christian College (LVCC) · February 2025</li>
+              <li><strong>Dean's Lister</strong> — GWA 1.33 · 1st Year 2nd Semester · La Verdad Christian College (LVCC) · February 2025</li>
+              <li><strong>Dean's Lister</strong> — GWA 1.48 · 2nd Year 1st Semester · La Verdad Christian College (LVCC) · February 2025</li>
+              <li><strong>President's Lister</strong> — GWA 1.22 · 2nd Year 2nd Semester · La Verdad Christian College (LVCC) · June 2025</li>
+              <li><strong>Dean's Lister</strong> — GWA 1.32 · 3rd Year 1st Semester · La Verdad Christian College (LVCC) · January 2026</li>
+              <li><strong>Dean's Lister</strong> — GWA 1.29 · 3rd Year 2nd Semester · La Verdad Christian College (LVCC) · June 2026</li>
+              <li><strong>Dean's Lister</strong> — GWA 1.29 · 4th Year 1st Semester · La Verdad Christian College (LVCC) · December 2026</li>
+            </ul>
+          </div>
+
+          <h2>Seminars &amp; Certifications</h2>
+          <div class="resume-entry">
+            <ul>
+              <li><strong>"Don't Make It Easy for Them" Webinar</strong> — Cybersecurity Awareness Month · La Verdad Christian College · October 2026</li>
+              <li><strong>PicCon Seminar</strong> — Animation Conference · Holy Angel University · February 2026</li>
+              <li><strong>Cybersecurity Awareness Seminar</strong> — Cybersecurity Awareness · La Verdad Christian College · October 2025</li>
+              <li><strong>Getting Started with Microsoft Excel</strong> — Coursera · May 2024</li>
+              <li><strong>Cybersecurity Defense Analyst Career Path</strong> — CISCO Networking Academy · August 2026</li>
+              <li><strong>API Security Fundamentals '25</strong> — APISEC University · December 2026</li>
+              <li><strong>Foundations of AI-Based Application Exploitability</strong> — APISEC University · December 2026</li>
+              <li><strong>API Documentation Best Practices</strong> — APISEC University · December 2026</li>
+            </ul>
+          </div>
+
+          <h2>Experience</h2>
+          <div class="resume-entry">
+            <div class="resume-entry__head">
+              <h3>Freelance Frontend Developer</h3>
+              <span class="resume-entry__meta">Remote · May 2025 – January 2026</span>
+            </div>
+
+            <p class="resume-entry__sub"><strong>Loelskiee Photography Portfolio</strong> · October 2025 – January 2026</p>
+            <ul>
+              <li>Designed and developed a responsive photography portfolio website to showcase the client's photography work and visual projects.</li>
+              <li>Implemented an image-focused interface with organized galleries and responsive layouts for desktop and mobile viewing.</li>
+            </ul>
+
+            <p class="resume-entry__sub"><strong>Ride Companion</strong> · May 2025 – July 2026</p>
+            <ul>
+              <li>Developed the frontend of a mobile Ride Companion application for an international client using React Native and Tailwind CSS.</li>
+              <li>Implemented responsive mobile interfaces based on project requirements and design specifications.</li>
+            </ul>
+
+            <p class="resume-entry__sub"><strong>Uniform Detection Website</strong> · May 2025</p>
+            <ul>
+              <li>Developed the frontend of a Uniform Detection Website using React, Mantine UI, and Tailwind CSS.</li>
+              <li>Translated project requirements and design specifications into responsive and user-friendly interfaces.</li>
+              <li>Collaborated with clients/project teams to implement requested features and design revisions.</li>
+            </ul>
+          </div>
+
+          <div class="resume-entry">
+            <div class="resume-entry__head">
+              <h3>2D Animator and Video Editor</h3>
+              <span class="resume-entry__meta">Remote · November 2024 – July 2025</span>
+            </div>
+
+            <p class="resume-entry__sub"><strong>Vector Tech Capital LLC</strong> · March 2025 – July 2025</p>
+            <ul>
+              <li>Animated 2D frames and assembled them into cohesive video sequences, ensuring smooth transitions and consistent visual flow.</li>
+              <li>Managed animation post-production by refining frame timing, transitions, and visual continuity to deliver polished final outputs.</li>
+            </ul>
+
+            <p class="resume-entry__sub"><strong>Presas Production</strong> · November 2024 – December 2024</p>
+            <ul>
+              <li>Served as the Second Video Editor for a documentary project, collaborating on the editing and post-production process.</li>
+              <li>Assisted in refining video sequences, transitions, audio synchronization, and visual enhancements to ensure a cohesive and polished final documentary.</li>
+            </ul>
+          </div>
+
+          <div class="resume-entry">
+            <div class="resume-entry__head">
+              <h3>Student Assistant</h3>
+              <span class="resume-entry__meta">On-Site · October 2024 – May 2025</span>
+            </div>
+
+            <p class="resume-entry__sub"><strong>LVCC Registrar's Office Student Assistant</strong> · October 2024 – May 2025</p>
+            <ul>
+              <li>Organized, sorted, and maintained student records and documents to ensure proper filing and easy retrieval.</li>
+              <li>Assisted in locating, preparing, and releasing requested documents for students and parents.</li>
+              <li>Provided front-desk assistance by accommodating student and parent inquiries and helping them with their document requests.</li>
+              <li>Supported daily office operations through clerical tasks, document processing, and other administrative duties.</li>
+            </ul>
+          </div>
+
+          <h2>Skills</h2>
+          <dl class="resume-skills">
+            <dt>Programming Languages</dt>
+            <dd>Python, JavaScript, TypeScript, PHP, SQL</dd>
+            <dt>Frameworks &amp; Libraries</dt>
+            <dd>React, Django REST Framework, FastAPI, Laravel, Tailwind CSS, Mantine UI, Three.js, GSAP</dd>
+            <dt>Web Development</dt>
+            <dd>HTML5, CSS3, REST API Development, Responsive Web Design, Frontend Development, Backend Development, Interactive Web Experiences, 3D Web Development</dd>
+            <dt>AI &amp; Computer Vision</dt>
+            <dd>YOLO, OpenCV, Object Detection, Real-Time Video Processing</dd>
+            <dt>Cybersecurity</dt>
+            <dd>Web Application Security, API Security, Vulnerability Assessment, Capture the Flag (CTF)</dd>
+            <dt>Video &amp; Multimedia</dt>
+            <dd>2D Animation, Video Editing, Motion Graphics, Video Post-Production, Frame-by-Frame Animation, Audio Synchronization</dd>
+            <dt>Databases &amp; Infrastructure</dt>
+            <dd>MySQL, PostgreSQL, SQLite, Redis, Docker</dd>
+            <dt>Tools &amp; Software</dt>
+            <dd>Git, GitHub, Figma, Cloudinary, Render, Vercel, Blender, Adobe After Effects, CapCut, Audacity, VS Code</dd>
+          </dl>
+
+          <p class="resume-footnote">Effort never betrays you. — lvlypintes · Codex Noctis</p>
+        </article>
       </div>
-
-      <h2>Experience</h2>
-      <div class="resume-entry">
-        <div class="resume-entry__head">
-          <h3>Freelance Frontend Developer</h3>
-          <span class="resume-entry__meta">Remote · May 2025 – January 2026</span>
-        </div>
-
-        <p class="resume-entry__sub"><strong>Loelskiee Photography Portfolio</strong> · October 2025 – January 2026</p>
-        <ul>
-          <li>Designed and developed a responsive photography portfolio website to showcase the client's photography work and visual projects.</li>
-          <li>Implemented an image-focused interface with organized galleries and responsive layouts for desktop and mobile viewing.</li>
-        </ul>
-
-        <p class="resume-entry__sub"><strong>Ride Companion</strong> · May 2025 – July 2026</p>
-        <ul>
-          <li>Developed the frontend of a mobile Ride Companion application for an international client using React Native and Tailwind CSS.</li>
-          <li>Implemented responsive mobile interfaces based on project requirements and design specifications.</li>
-        </ul>
-
-        <p class="resume-entry__sub"><strong>Uniform Detection Website</strong> · May 2025</p>
-        <ul>
-          <li>Developed the frontend of a Uniform Detection Website using React, Mantine UI, and Tailwind CSS.</li>
-          <li>Translated project requirements and design specifications into responsive and user-friendly interfaces.</li>
-          <li>Collaborated with clients/project teams to implement requested features and design revisions.</li>
-        </ul>
-      </div>
-
-      <h2>Skills</h2>
-      <dl class="resume-skills">
-        <dt>Programming Languages</dt>
-        <dd>Python, JavaScript, TypeScript, PHP, SQL</dd>
-        <dt>Frameworks &amp; Libraries</dt>
-        <dd>React, Django REST Framework, FastAPI, Laravel, Tailwind CSS, Mantine UI, Three.js, GSAP</dd>
-        <dt>Web Development</dt>
-        <dd>HTML5, CSS3, REST API Development, Responsive Web Design, Frontend Development, Backend Development, Interactive Web Experiences, 3D Web Development</dd>
-        <dt>AI &amp; Computer Vision</dt>
-        <dd>YOLO, OpenCV, Object Detection, Real-Time Video Processing</dd>
-        <dt>Cybersecurity</dt>
-        <dd>Web Application Security, API Security, Vulnerability Assessment, Capture the Flag (CTF)</dd>
-        <dt>Databases &amp; Infrastructure</dt>
-        <dd>MySQL, PostgreSQL, SQLite, Redis, Docker</dd>
-        <dt>Tools &amp; Software</dt>
-        <dd>Git, GitHub, Figma, Cloudinary, Render, Vercel, Blender, Adobe After Effects, CapCut, Audacity, VS Code</dd>
-      </dl>
-
-      <p class="resume-footnote">Effort never betrays you. — LVLY · Codex Noctis</p>
-    </article>
+    </div>
   </main>
 
   <div id="siteFooter"></div>
