@@ -7,7 +7,7 @@
  * HOW TO ADD A CERTIFICATE
  *   1. Put the image of your certificate in assets/img/certificates/
  *      (JPG, PNG, or WebP; landscape 1600 px wide works well).
- *      The original PDF can stay beside it — `link` points at it below.
+ *      The original file (PDF or photo) can stay beside it — `link` points at it below.
  *   2. Copy any entry below, give it a unique `id`, and fill in the fields:
  *        title         shown on the card and in the lightbox
  *        issuer        who awarded it
@@ -15,23 +15,25 @@
  *        categories    one or more keys from `categories` (see below)
  *        image         path to the picture, e.g. 'assets/img/certificates/my-certificate.jpg'
  *                      (leave '' to show the engraved seal placeholder)
- *        link          optional: a verification URL or the PDF in assets/img/certificates/
+ *        link          optional: a verification URL or the original file in assets/img/certificates/
  *        description   one sentence shown in the lightbox
  *   3. Save and reload certificates.html — the cards, filter buttons, and counts update
  *      by themselves. To create a new category, add a key and label to `categories`
- *      (e.g. awards: 'Awards & Honours'); its filter button appears automatically.
+ *      (e.g. workshop: 'Workshops'); its filter button appears automatically.
+ *
+ * Every competition entry — whichever event it came from — carries the single `competition`
+ * category, so all of them are gathered together under one "Competitions & Awards" filter.
  */
 (function () {
   'use strict';
 
-  const PDF = 'assets/img/certificates/';
+  const SRC = 'assets/img/certificates/';
 
   window.LVLY_CERTIFICATES = {
     categories: {
       cert: 'Professional Certificates',
       seminar: 'Seminars & Webinars',
-      ctf: 'Capture the Flag & Competitions',
-      award: 'Awards & Recognition',
+      competition: 'Competitions & Awards',
       cyber: 'Cybersecurity'
     },
     items: [
@@ -72,8 +74,18 @@
         date: 'October 2026',
         categories: ['seminar', 'cyber'],
         image: 'assets/img/certificates/webinar-dont-make-it-easy-for-them.jpg',
-        link: PDF + 'Lovely%20Heart%20V.%20Pintes_Cybersecurity%20Awareness%20Webinar.pdf',
+        link: SRC + 'Lovely%20Heart%20V.%20Pintes_Cybersecurity%20Awareness%20Webinar.pdf',
         description: 'Certificate of Participation in the Cybersecurity Awareness Month 2026 webinar held via Zoom on October 28, 2026.'
+      },
+      {
+        id: 'hackforgov-2026-region-3',
+        title: 'HackForGov 2026: Region 3 — Certificate of Participation',
+        issuer: 'DICT Region 3 · National Cybersecurity Month 2026',
+        date: 'October 2026',
+        categories: ['competition', 'cyber'],
+        image: 'assets/img/certificates/hackforgov-2026-region-3.jpg',
+        link: SRC + 'HackGov%205%20Certificate%20of%20Participation.jpg',
+        description: 'Certificate of Participation for active participation in HackForGov 2026: Region 3, “Decoding Youth Innovation, Anchoring One Nation’s Digital Defense,” held for National Cybersecurity Month 2026. Given October 20, 2026 at Nueva Ecija University of Science and Technology, Cabanatuan City.'
       },
       {
         id: 'cisco-cybersecurity-defense-analyst',
@@ -82,7 +94,7 @@
         date: 'August 2026',
         categories: ['cert', 'cyber'],
         image: 'assets/img/certificates/cisco-cybersecurity-defense-analyst.jpg',
-        link: PDF + 'CybersecurityDefenseAnalystCareerPathv120260823-8-lghmix.pdf',
+        link: SRC + 'CybersecurityDefenseAnalystCareerPathv120260823-8-lghmix.pdf',
         description: 'Certificate of Course Completion: SOC investigation methods, MITRE ATT&CK, Splunk searches, and risk-based threat hunting. Issued August 23, 2026.'
       },
       {
@@ -90,9 +102,9 @@
         title: 'SEEN 2026: Cyber Rumble — 1st Runner Up',
         issuer: 'Google Developer Group · Polytechnic University of the Philippines',
         date: 'August 2026',
-        categories: ['award', 'ctf', 'cyber'],
+        categories: ['competition', 'cyber'],
         image: 'assets/img/certificates/seen-2026-cyber-rumble.jpg',
-        link: PDF + 'SEEN%202026.pdf',
+        link: SRC + 'SEEN%202026.pdf',
         description: 'Certificate of Recognition for the team\'s outstanding offensive capabilities and tactical execution, earning 1st Runner Up in the SEEN 2026: Cyber Rumble. Presented August 20, 2026.'
       },
       {
@@ -100,10 +112,20 @@
         title: 'Hackercup 2026 — Certificate of Participation',
         issuer: 'La Salle Computer Society · De La Salle University',
         date: 'July 2026',
-        categories: ['ctf', 'cyber'],
+        categories: ['competition', 'cyber'],
         image: 'assets/img/certificates/hackercup-2026.jpg',
-        link: PDF + 'SEM1COLON.pdf',
+        link: SRC + 'SEM1COLON.pdf',
         description: 'Certificate of Participation awarded to team SEM1COLON for active participation in Hackercup 2026, De La Salle University, July 28, 2026.'
+      },
+      {
+        id: 'psite-ircite-2026-short-animation',
+        title: 'Short Animation Creation — Champion',
+        issuer: 'PSITE Central Luzon · IRCITE 2026',
+        date: 'March 2026',
+        categories: ['competition'],
+        image: 'assets/img/certificates/psite-ircite-2026-short-animation.jpg',
+        link: SRC + 'PSITE-Short%20Animation.jpg',
+        description: 'Champion in the Short Animation Creation competition with Aaron Job B. Bacani and Allain Francois D. Dungca (La Verdad Christian College, coached by Jerreck Reynald Navalta), awarded at the PSITE Central Luzon Region International Research Conference on Information Technology Education (IRCITE) 2026. March 19, 2026.'
       },
       {
         id: 'piccon-2026',
@@ -112,8 +134,28 @@
         date: 'February 2026',
         categories: ['seminar'],
         image: 'assets/img/certificates/piccon-2026.jpg',
-        link: PDF + 'PICCon_cert_parti_Pintes.pdf',
+        link: SRC + 'PICCon_cert_parti_Pintes.pdf',
         description: 'Certificate of Participation in PICCon\'s Interactive & Creative Conference (PICCon) 2026 — creative blends in careers and beyond. February 20, 2026.'
+      },
+      {
+        id: 'hackforgov-2025-first-runner-up',
+        title: 'HackForGov 2025: Region 3 — 1st Runner Up',
+        issuer: 'DICT Region 3 · Cybersecurity Bureau (NCERT)',
+        date: 'December 2025',
+        categories: ['competition', 'cyber'],
+        image: 'assets/img/certificates/hackforgov-2025-first-runner-up.jpg',
+        link: SRC + 'HackForGov%202025%20Recognition%20Certificate.png',
+        description: 'Certificate of Recognition for emerging as 1st Runner Up of HackForGov 2025 – Region 3, a regional capture-the-flag cybersecurity competition under the theme “Cyber Guardians: Empowering Today’s Defenders, Securing Tomorrow’s Digital Nation.” Given December 4, 2025 at San Francisco Square, City of Malolos, Bulacan.'
+      },
+      {
+        id: 'hackforgov-2025-participation',
+        title: 'HackForGov 2025: Region 3 — Certificate of Participation',
+        issuer: 'DICT Region 3 · Cybersecurity Bureau (NCERT)',
+        date: 'December 2025',
+        categories: ['competition', 'cyber'],
+        image: 'assets/img/certificates/hackforgov-2025-participation.jpg',
+        link: SRC + 'Rotated%20Hack4Gov%20Certificate%20Scan.png',
+        description: 'Certificate of Participation as a member of Team Cyveradians (La Verdad Christian College, Inc.) in the HackForGov 2025 Region 3 capture-the-flag cybersecurity competition. Given December 4, 2025 at San Francisco Square, City of Malolos, Bulacan.'
       },
       {
         id: 'cybersecurity-awareness-seminar',
@@ -122,17 +164,37 @@
         date: 'October 2025',
         categories: ['seminar', 'cyber'],
         image: 'assets/img/certificates/cybersecurity-awareness-seminar.jpg',
-        link: PDF + 'Lovely%20Heart%20V.%20Pintes_Cybersecurity%20Awareness%20Seminar.pdf',
+        link: SRC + 'Lovely%20Heart%20V.%20Pintes_Cybersecurity%20Awareness%20Seminar.pdf',
         description: 'Certificate of Participation in the Cybersecurity Awareness Seminar held via Zoom on October 23, 2025, hosted by La Verdad Christian College.'
+      },
+      {
+        id: 'regional-cyber-conference-2025-champion',
+        title: '4th Regional Cybersecurity Conference 2025 — CTF Champion',
+        issuer: 'Holy Angel University · Cybersecurity Intelligence Alliance',
+        date: 'October 2025',
+        categories: ['competition', 'cyber'],
+        image: 'assets/img/certificates/regional-cyber-conference-2025-champion.jpg',
+        link: SRC + 'Holy%20Angel%20University%20Cybersecurity%20Certificate.png',
+        description: 'Certificate of Recognition awarded to Team Cyveradians (La Verdad Christian College) as Champion in the Capture the Flag (CTF) Competition held during the 4th Regional Cybersecurity Conference 2025. Given October 3, 2025 at Holy Angel University Theater.'
+      },
+      {
+        id: 'regional-cyber-conference-2025-participation',
+        title: '4th Regional Cybersecurity Conference 2025 — CTF Participation',
+        issuer: 'Holy Angel University · Cybersecurity Intelligence Alliance',
+        date: 'October 2025',
+        categories: ['competition', 'cyber'],
+        image: 'assets/img/certificates/regional-cyber-conference-2025-participation.jpg',
+        link: SRC + 'Regional%20Cybersecurity%20Conference%20Certificate.png',
+        description: 'Certificate of Participation in the Capture the Flag (CTF) Competition held during the 4th Regional Cybersecurity Conference 2025. Given October 3, 2025 at Holy Angel University Theater.'
       },
       {
         id: 'trend-micro-uctf-preliminary',
         title: 'University Capture the Flag — Preliminary Round',
         issuer: 'Trend Micro · TrendLabs',
         date: 'August 2025',
-        categories: ['ctf', 'cyber'],
+        categories: ['competition', 'cyber'],
         image: 'assets/img/certificates/trend-micro-uctf-preliminary.jpg',
-        link: PDF + 'c3f6eb5a-c955-4a8a-9ff1-091c27fd15ac.pdf',
+        link: SRC + 'c3f6eb5a-c955-4a8a-9ff1-091c27fd15ac.pdf',
         description: 'Certifies participation in the University Capture the Flag Preliminary Round, sponsored by Trend Micro and held August 22, 2025.'
       },
       {

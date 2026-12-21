@@ -125,28 +125,37 @@ generator and rerun it.
 
 ## Certificates
 
-Chapter IV (`certificates.html`) is a filterable gallery of certificates, seminars, and courses.
-Everything on it comes from the list in `assets/js/certificates.js`, which is rendered into cards
-by `initCertificates()` in `assets/js/pages.js` before the shared filters and lightbox attach. The
-filter buttons and counts are generated from the categories in use, so no HTML edits are needed.
+Chapter IV (`certificates.html`) is a filterable gallery of certificates, seminars, competitions,
+and courses. Everything on it comes from the list in `assets/js/certificates.js`, which is
+rendered into cards by `initCertificates()` in `assets/js/pages.js` before the shared filters and
+lightbox attach. The filter buttons and counts are generated from the categories in use, so no
+HTML edits are needed.
 
-The list holds **eleven certificates**, newest first: the eight from the **Seminars &
-Certifications** section of the CV (three APISEC University courses, Cisco Networking Academy,
-Coursera, the LVCC Cybersecurity Awareness Seminar and Webinar, and PICCon 2026) plus three
-competition credentials (SEEN 2026: Cyber Rumble — 1st Runner Up, Hackercup 2026, and the Trend
-Micro University CTF Preliminary Round).
+The list holds **seventeen certificates**, newest first:
 
-Each entry points at a JPG in `assets/img/certificates/` rendered from the original PDF; the PDFs
-themselves stay in that folder and are linked from each card's **View credential** link (APISEC
-badges and the Coursera certificate link to their verification pages instead). Cards show the image
-in its own proportions inside a dark mat; clicking one opens it in the lightbox. If an image is
-missing or fails to load, the card quietly falls back to an engraved seal plate.
+- **Professional Certificates (5):** three APISEC University courses, Cisco Networking Academy's
+  Cybersecurity Defense Analyst Career Path, and Coursera's Getting Started with Microsoft Excel.
+- **Seminars & Webinars (3):** the LVCC Cybersecurity Awareness Seminar and Webinar, and PICCon
+  2026.
+- **Competitions & Awards (9):** HackForGov 2026 Region 3 (participation), SEEN 2026: Cyber Rumble
+  (1st Runner Up), Hackercup 2026, PSITE IRCITE 2026 Short Animation Creation (Champion), HackForGov
+  2025 Region 3 (1st Runner Up and participation), the 4th Regional Cybersecurity Conference 2025 CTF
+  (Champion with Team Cyveradians and participation), and the Trend Micro University CTF Preliminary
+  Round. Every competition entry carries the single `competition` category, so they are gathered
+  under one filter rather than split by event.
+- **Cybersecurity (13):** the topic tag shared across the above.
 
-To add another certificate, put its image (and optionally its PDF) in `assets/img/certificates/`,
-copy an entry in `assets/js/certificates.js`, and give it a unique `id` plus `title`, `issuer`,
-`date`, `categories`, `image`, `link`, and `description`. The comment at the top of that file
-repeats these steps and the `categories` map lists the available filter keys (`cert`, `seminar`,
-`ctf`, `award`, `cyber`).
+Each entry points at a JPG in `assets/img/certificates/` made from the original upload; the
+originals (PDFs, PNGs, JPGs) stay in that folder and are linked from each card's **View credential**
+link (APISEC badges and the Coursera certificate link to their verification pages instead). Cards
+show the image in its own proportions inside a dark mat; clicking one opens it in the lightbox. If
+an image is missing or fails to load, the card quietly falls back to an engraved seal plate.
+
+To add another certificate, put its image (and optionally its original file) in
+`assets/img/certificates/`, copy an entry in `assets/js/certificates.js`, and give it a unique `id`
+plus `title`, `issuer`, `date`, `categories`, `image`, `link`, and `description`. The comment at the
+top of that file repeats these steps and the `categories` map lists the available filter keys
+(`cert`, `seminar`, `competition`, `cyber`).
 
 ## Résumé / CV
 
