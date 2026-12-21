@@ -64,7 +64,11 @@ body {
 body::before {
   content: '';
   position: fixed;
-  inset: -60%;
+  /* grainShift moves the layer by at most 2% of its own size, so a 3% bleed
+     on every side is all the coverage it needs. The old -60% made the
+     rasterised noise layer many times larger than the screen (very costly
+     to composite on high-DPR phones). */
+  inset: -3%;
   z-index: 9700;
   pointer-events: none;
   background-image: var(--grain);
@@ -975,7 +979,7 @@ button {
   position: fixed;
   inset: 0;
   z-index: 9790;
-  background: #030304 url("../img/design/transition/frame_024.jpg") center / cover no-repeat;
+  background: #030304 url("../img/design/transition/frame_024.webp?v=1") center / cover no-repeat;
   pointer-events: none;
 }
 
@@ -990,7 +994,7 @@ button {
   /* The closed-ring frame (frame 24) is painted by CSS itself, matching the
      canvas cover-crop, so the very first paint on arrival is already the full
      thorns instead of a black flash that later pops into the ring. */
-  background: #030304 url("../img/design/transition/frame_024.jpg") center / cover no-repeat;
+  background: #030304 url("../img/design/transition/frame_024.webp?v=1") center / cover no-repeat;
   overflow: hidden;
   opacity: 0;
   visibility: hidden;
@@ -1040,7 +1044,7 @@ button {
 .page-veil::after {
   content: '';
   position: absolute;
-  inset: -60%;
+  inset: -3%;
   z-index: 3;
   pointer-events: none;
   background-image: var(--grain);
@@ -1520,6 +1524,38 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .engraving img {
     animation: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Phones & touch screens — lighter compositing
+   Full-screen backdrop blurs and the animated grain are expensive to
+   repaint while scrolling on mobile GPUs. On small/touch screens they are
+   swapped for slightly more opaque flat layers (same dark palette, same
+   grain texture — it just stays still).
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 960px), (hover: none) {
+  body::before,
+  .page-veil::after {
+    animation: none;
+  }
+
+  .site-header.is-scrolled {
+    background: rgba(5, 5, 6, 0.96);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .chrome-btn {
+    background: rgba(6, 6, 8, 0.72);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .menu-overlay {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 

@@ -43,6 +43,7 @@ assets/
     design/         background/ (24 4K frames), transition/ (24 thorn-ring frames), falling/ (leaf atlas)
     website/        Project screenshots: aeris/, uniform-detection/, loelskiee/, sleepywears/, hi-baby/
     artwork-compact/ 1920×1080 homepage frames for small screens
+    artwork-mobile/  1152×648 WebP homepage frames for phones
     motion/         The Reel posters
     certificates/   Certificate images and originals
   js/               data.js, certificates.js, shell.js, home.js, pages.js, falling.js
@@ -59,11 +60,11 @@ assets/
 
 ## Notes
 
-- **Homepage artwork:** `assets/img/design/background/frame_001–024.jpg` loop at ~8 fps (paused on hover, hidden tab, and reduced motion). The contained portrait/short layout uses `assets/img/artwork-compact/`. When swapping frames, bump `ARTWORK_VERSION` in `assets/js/home.js` and `?v=3` in `index.html`.
-- **Page transition:** `assets/img/design/transition/frame_001–024.jpg` play as a thorn-ring transition with synthesized sound.
+- **Homepage artwork:** `assets/img/design/background/frame_001–024.jpg` loop at ~8 fps (paused on hover, hidden tab, and reduced motion). The contained portrait/short layout uses `assets/img/artwork-compact/`, and phones use the lighter WebP set in `assets/img/artwork-mobile/`. When swapping frames, bump `ARTWORK_VERSION` in `assets/js/home.js` and `?v=3` in `index.html`.
+- **Page transition:** `assets/img/design/transition/frame_001–024.webp` play as a thorn-ring transition with synthesized sound.
 - **The Reel:** video cards live in `artifacts.html`; posters in `assets/img/motion/`.
 - **Certificates:** edit the list in `assets/js/certificates.js`; filters and counts generate automatically.
 - **Résumé / CV:** `resume.html` mirrors `assets/Resume.pdf` and `assets/CV.pdf`. Update the page sheets, `assets/js/data.js`, and the email fallbacks in `contracts.html` together if contact details change.
-- **Falling leaves:** `assets/js/falling.js` draws the atlas at `assets/img/design/falling/leaves-atlas.png`.
+- **Falling leaves:** `assets/js/falling.js` draws the atlas at `assets/img/design/falling/leaves-atlas.webp`.
 - **Sound and effects:** WebAudio only (no audio files); off by default. Reduced-motion preferences disable animations.
-- **Projects:** real screenshots live under `assets/img/website/` (AguhED's landing page is `assets/img/aguhed-cover.png`). Sleepywears.ph shows source links only; Hi, Baby! and AguhED link to their GitHub repositories.
+- **Projects:** real screenshots live under `assets/img/website/` (AguhED's landing page is `assets/img/aguhed-cover.webp`). Sleepywears.ph shows source links only; Hi, Baby! and AguhED link to their GitHub repositories.

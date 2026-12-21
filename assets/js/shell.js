@@ -11,6 +11,7 @@
   const data = window.LVLY_DATA || { chapters: [], hands: [], site: {} };
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = window.matchMedia('(pointer: fine)');
+  const coarseScreen = window.matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)');
   const isHome = document.body.classList.contains('is-home');
 
   const $ = (selector, scope = document) => scope.querySelector(selector);
@@ -276,13 +277,14 @@
   // The page transition is a 24-frame hand-drawn thorn ring in
   // assets/img/design/transition/. Leaving a page plays it forward (black → thorns
   // cover the whole screen); arriving on a page plays it backward (thorns
-  // part → the new page is revealed). The frames are tiny (~10 KB each), so
+  // part → the new page is revealed). The frames are small WebP files, so
   // they are preloaded once and drawn to a canvas for flicker-free playback.
   const TRANSITION_BASE = 'assets/img/design/transition/';
   const TRANSITION_COUNT = 24;
   const TRANSITION_VERSION = '1';
   const TRANSITION_LEAVE_MS = 520;
   const TRANSITION_ENTER_MS = 620;
+  const TRANSITION_PARALLEL = 4; // keep a few requests in flight, not all 24 at once
 
   // Frame pacing: closing moves off the line immediately (ease-out) so the
   // thorns start growing the instant a link is clicked and settle on the
@@ -297,27 +299,61 @@
   let transitionFramesPromise = null;
 
   function transitionFrameSrc(i) {
-    return `${TRANSITION_BASE}frame_${String(i + 1).padStart(3, '0')}.jpg?v=${TRANSITION_VERSION}`;
+    return `${TRANSITION_BASE}frame_${String(i + 1).padStart(3, '0')}.webp?v=${TRANSITION_VERSION}`;
   }
 
   function loadTransitionFrames() {
     if (transitionFramesPromise) return transitionFramesPromise;
     transitionStarted = true;
-    const loads = [];
-    for (let i = 0; i < TRANSITION_COUNT; i += 1) {
+    // Fetch the two frames every reveal/departure starts on first — the closed
+    // ring (last frame) and the near-black opening frame — then work inwards
+    // from both ends. Only a handful of requests run at a time so the page's
+    // own images and fonts are not starved while the transition streams in.
+    const order = [];
+    let lo = 0;
+    let hi = TRANSITION_COUNT - 1;
+    while (lo <= hi) {
+      order.push(hi);
+      if (lo !== hi) order.push(lo);
+      hi -= 1;
+      lo += 1;
+    }
+    let next = 0;
+    let active = 0;
+    let resolveAll;
+    const allDone = new Promise((resolve) => { resolveAll = resolve; });
+
+    function pumpQueue() {
+      while (active < TRANSITION_PARALLEL && next < order.length) {
+        start(order[next]);
+        next += 1;
+      }
+      if (next >= order.length && active === 0) resolveAll();
+    }
+
+    function start(i) {
+      active += 1;
       const img = new Image();
       img.decoding = 'async';
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        active -= 1;
+        pumpQueue();
+      };
       const ready = new Promise((resolve) => {
-        img.onload = () => resolve();
-        img.onerror = () => resolve();
+        img.onload = () => { resolve(); finish(); };
+        img.onerror = () => { resolve(); finish(); };
       });
-      img.src = transitionFrameSrc(i);
       transitionFrames[i] = img;
       transitionReady[i] = ready;
-      loads.push(ready);
+      img.src = transitionFrameSrc(i);
     }
+
+    pumpQueue();
     transitionFramesPromise = Promise.race([
-      Promise.all(loads),
+      allDone,
       new Promise((resolve) => window.setTimeout(resolve, 1400))
     ]);
     return transitionFramesPromise;
@@ -343,7 +379,10 @@
 
     function resize() {
       if (!ctx) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      // Phones draw the veil at 1× instead of 1.5×: the thorns are dark,
+      // full-screen shapes and the smaller canvas keeps the transition smooth.
+      const light = coarseScreen.matches;
+      const dpr = Math.min(window.devicePixelRatio || 1, light ? 1 : 1.5);
       canvas.width = Math.max(1, Math.round(window.innerWidth * dpr));
       canvas.height = Math.max(1, Math.round(window.innerHeight * dpr));
       if (current >= 0) draw(current);

@@ -14,8 +14,12 @@
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const coarsePointer = window.matchMedia('(hover: none), (pointer: coarse)');
   const compactMedia = window.matchMedia('(max-aspect-ratio: 1/1), (max-height: 560px)');
+  // Phones inside the contained layout: matches the media queries on the
+  // artwork preloads and the inline selector in index.html.
+  const phoneArtMedia = window.matchMedia('(max-width: 640px) and (max-aspect-ratio: 1/1), (max-width: 900px) and (max-height: 560px)');
   const FRAME_COUNT = 24;
   const FRAME_INTERVAL = 125; // 8 fps — slow, breathing movement
+  const FRAME_INTERVAL_MOBILE = 160; // a touch slower on phones to lighten decode work
   const FRAME_WINDOW = 4; // decoded frames kept ready ahead of the one on screen
   const FRAME_PARALLEL = 2; // simultaneous image requests while streaming frames
   // The frames keep the same filenames when the artwork is replaced, so the
@@ -24,13 +28,18 @@
   // browsers then fetch the new files instead of reusing their cached copy.
   const ARTWORK_VERSION = '3';
 
-  // Full-bleed desktop scenes use the 4K frames in assets/img/design/background/. The
-  // contained layout (portrait, tablet, or short window) never shows the
-  // artwork wider than 54rem, so it streams the 1920×1080 set generated into
-  // assets/img/artwork-compact/ — still sharp there, at roughly a third of
-  // the bytes.
+  // Three frame sets, picked by the viewport:
+  // - full-bleed desktop scenes: the 4K frames in assets/img/design/background/
+  // - contained tablets / short windows: the 1920×1080 set in assets/img/artwork-compact/
+  // - phones (contained, narrow): the 1152×648 WebP set in assets/img/artwork-mobile/,
+  //   which is still about 1:1 at phone pixel densities but a quarter of the bytes.
   function frameBase(compact) {
-    return compact ? 'assets/img/artwork-compact/' : 'assets/img/design/background/';
+    if (!compact) return 'assets/img/design/background/';
+    return phoneArtMedia.matches ? 'assets/img/artwork-mobile/' : 'assets/img/artwork-compact/';
+  }
+
+  function frameExt(base) {
+    return base === 'assets/img/artwork-mobile/' ? 'webp' : 'jpg';
   }
 
   const stage = $('.home-stage');
@@ -392,7 +401,7 @@
     }
 
     function srcFor(i) {
-      return `${base}frame_${String(i + 1).padStart(3, '0')}.jpg?v=${ARTWORK_VERSION}`;
+      return `${base}frame_${String(i + 1).padStart(3, '0')}.${frameExt(base)}?v=${ARTWORK_VERSION}`;
     }
 
     // Show frame `i` by decoding it on the hidden layer and, once it is ready,
@@ -486,7 +495,8 @@
         last = now;
         return;
       }
-      if (now - last < FRAME_INTERVAL) return;
+      const interval = base === 'assets/img/artwork-mobile/' ? FRAME_INTERVAL_MOBILE : FRAME_INTERVAL;
+      if (now - last < interval) return;
       last = now;
       for (let step = 1; step <= FRAME_COUNT; step += 1) {
         const next = (index + step) % FRAME_COUNT;
@@ -632,12 +642,15 @@
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
         const compact = isCompact();
-        if (compact !== state.lastCompact) {
+        const modeChanged = compact !== state.lastCompact;
+        if (modeChanged) {
           state.lastCompact = compact;
           deactivate();
-          if (player) player.syncLayout();
-          return;
         }
+        // Picks up any frame-set change (desktop ↔ compact ↔ mobile); a no-op
+        // when the base directory stays the same.
+        if (player) player.syncLayout();
+        if (modeChanged) return;
         if (!state.activeId) return;
         const button = $(`.hand[data-hand="${state.activeId}"]`, hotspots);
         const hand = handById(state.activeId);
@@ -650,6 +663,7 @@
     window.addEventListener('resize', handle);
     window.addEventListener('scroll', handle, { passive: true });
     if (compactMedia.addEventListener) compactMedia.addEventListener('change', handle);
+    if (phoneArtMedia.addEventListener) phoneArtMedia.addEventListener('change', handle);
   }
 
   function init() {
@@ -661,7 +675,8 @@
     player = createFramePlayer();
     if (reduceMotion.matches) {
       // Keep the first frame as a still artwork for reduced-motion visitors.
-      art.src = `${frameBase(compactMedia.matches)}frame_001.jpg?v=${ARTWORK_VERSION}`;
+      const stillBase = frameBase(compactMedia.matches);
+      art.src = `${stillBase}frame_001.${frameExt(stillBase)}?v=${ARTWORK_VERSION}`;
     } else {
       player.prepare();
     }

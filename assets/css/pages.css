@@ -1273,7 +1273,7 @@
 }
 
 /* Ride Companion — store app icon as the cover, portrait Play Store
-   screenshots in a five-up strip that collapses to two columns on phones. */
+   screenshots in a four-up strip that collapses to two columns on phones. */
 .project-showcase__cover--app {
   flex: 1 0 auto;
   background:
@@ -1287,7 +1287,7 @@
 }
 
 .project-gallery--portrait {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .project-gallery--portrait .gallery-thumb {
@@ -3911,5 +3911,27 @@ a.channel-card:hover {
   .reel-card__expand {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Phones & touch screens — skip backdrop blur on small overlays and the
+   full-screen lightbox (slightly more opaque backgrounds keep text legible). */
+@media (max-width: 960px), (hover: none) {
+  .project-showcase__cover-tag {
+    background: rgba(5, 5, 7, 0.86);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .reel-card__play {
+    background: rgba(5, 5, 7, 0.76);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .lightbox {
+    background: rgba(2, 2, 3, 0.985);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

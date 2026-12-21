@@ -3,7 +3,7 @@
  * LVLY — Falling leaves & blossoms
  * A quiet, site-wide drift of pale leaves and blossoms cut from the
  * "Monochrome Falling Leaves and Blossoms" sheet and packed into
- * assets/img/design/falling/leaves-atlas.png. Each sprite is a rect on that atlas;
+ * assets/img/design/falling/leaves-atlas.webp. Each sprite is a rect on that atlas;
  * the atlas itself is tone-mapped to bone/silver so the dark ink reads on the
  * void background without touching the source artwork.
  *
@@ -16,7 +16,7 @@
 (function () {
   'use strict';
 
-  const ATLAS_SRC = 'assets/img/design/falling/leaves-atlas.png';
+  const ATLAS_SRC = 'assets/img/design/falling/leaves-atlas.webp';
   const ATLAS_W = 1024;
   const ATLAS_H = 580;
 
@@ -47,7 +47,10 @@
   const BLOSSOM_SHARE = 0.24;
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const lightMedia = window.matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)');
 
+  let light = false;
+  let lastPaint = 0;
   let canvas = null;
   let ctx = null;
   let image = null;
@@ -137,7 +140,10 @@
   function layout() {
     width = Math.max(1, window.innerWidth);
     height = Math.max(1, window.innerHeight);
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    light = lightMedia.matches;
+    // Phones render the soft, low-opacity leaves at 1.25× instead of 2×: the
+    // canvas is roughly half the pixels and costs far less to repaint.
+    dpr = Math.min(window.devicePixelRatio || 1, light ? 1.25 : 2);
     if (!canvas) return;
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
@@ -156,7 +162,7 @@
     if (ctx) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.imageSmoothingEnabled = true;
-      if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+      if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = light ? 'low' : 'high';
     }
   }
 
@@ -188,6 +194,13 @@
     raf = 0;
     if (!running) return;
     if (!last) last = stamp;
+    // On phones the drift is gentle enough that ~30 fps looks the same and
+    // leaves the main thread free for touch scrolling.
+    if (light && lastPaint && stamp - lastPaint < 30) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+    lastPaint = stamp;
     let dt = (stamp - last) / 1000;
     last = stamp;
     // A stall (window drag, tab wake) should not teleport the leaves.
@@ -223,6 +236,7 @@
     layout();
     running = true;
     last = 0;
+    lastPaint = 0;
     canvas.classList.add('is-visible');
     raf = requestAnimationFrame(frame);
   }

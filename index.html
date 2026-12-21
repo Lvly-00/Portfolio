@@ -14,11 +14,14 @@
   <script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
   <link rel="preload" href="assets/fonts/cinzel-decorative-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/cormorant-garamond-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/img/design/transition/frame_024.jpg" as="image">
+  <link rel="preload" href="assets/img/design/transition/frame_024.webp?v=1" as="image">
   <!-- Artwork URLs carry ?v=3 (see ARTWORK_VERSION in assets/js/home.js). Bump it whenever
-       assets/img/design/background/frame_*.jpg are replaced so browsers don't keep the old cached frames. -->
+       assets/img/design/background/frame_*.jpg are replaced so browsers don't keep the old cached frames.
+       The three media queries are mutually exclusive so a phone only fetches its own frame set:
+       phones (contained + narrow) → artwork-mobile/, other contained layouts → artwork-compact/, rest → design/background/. -->
   <link rel="preload" href="assets/img/design/background/frame_001.jpg?v=3" as="image" fetchpriority="high" media="(min-aspect-ratio: 1001/1000) and (min-height: 561px)">
-  <link rel="preload" href="assets/img/artwork-compact/frame_001.jpg?v=3" as="image" fetchpriority="high" media="(max-aspect-ratio: 1/1), (max-height: 560px)">
+  <link rel="preload" href="assets/img/artwork-compact/frame_001.jpg?v=3" as="image" fetchpriority="high" media="(min-width: 901px) and (max-aspect-ratio: 1/1), (min-width: 641px) and (min-height: 561px) and (max-aspect-ratio: 1/1), (min-width: 901px) and (max-height: 560px)">
+  <link rel="preload" href="assets/img/artwork-mobile/frame_001.webp?v=3" as="image" fetchpriority="high" media="(max-width: 640px) and (max-aspect-ratio: 1/1), (max-width: 900px) and (max-height: 560px)">
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/home.css">
@@ -52,13 +55,19 @@
           <script>
             /* Pick the frame set before the browser requests anything: the
                full-bleed desktop scene uses the 4K frames in assets/img/design/background/,
-               the contained layout its 1920×1080 copies in assets/img/artwork-compact/.
-               The ?v=3 version must match ARTWORK_VERSION in assets/js/home.js. */
+               the contained layout its 1920×1080 copies in assets/img/artwork-compact/,
+               and phones its lightweight WebP set in assets/img/artwork-mobile/.
+               These conditions must match frameBase() in assets/js/home.js and the
+               preload media queries above; ?v=3 must match ARTWORK_VERSION. */
             (function () {
               var art = document.getElementById('sceneArt');
               if (!art) return;
-              var contained = window.matchMedia && window.matchMedia('(max-aspect-ratio: 1/1), (max-height: 560px)').matches;
-              art.src = contained ? 'assets/img/artwork-compact/frame_001.jpg?v=3' : 'assets/img/design/background/frame_001.jpg?v=3';
+              var mq = window.matchMedia;
+              var contained = mq && mq('(max-aspect-ratio: 1/1), (max-height: 560px)').matches;
+              var phone = mq && mq('(max-width: 640px) and (max-aspect-ratio: 1/1), (max-width: 900px) and (max-height: 560px)').matches;
+              art.src = contained
+                ? (phone ? 'assets/img/artwork-mobile/frame_001.webp?v=3' : 'assets/img/artwork-compact/frame_001.jpg?v=3')
+                : 'assets/img/design/background/frame_001.jpg?v=3';
             })();
           </script>
           <div class="scene__shade" aria-hidden="true"></div>
