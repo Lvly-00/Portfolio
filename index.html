@@ -15,17 +15,16 @@
   <link rel="preload" href="assets/fonts/cinzel-decorative-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/cormorant-garamond-400.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Artwork URLs carry ?v=3 (see ARTWORK_VERSION in assets/js/home.js). Bump it whenever
-       Background/frame_*.jpg are replaced so browsers don't keep the old cached frames. -->
-  <link rel="preload" href="Background/frame_001.jpg?v=3" as="image" fetchpriority="high" media="(min-aspect-ratio: 1001/1000) and (min-height: 561px)">
+       assets/img/background/frame_*.jpg are replaced so browsers don't keep the old cached frames. -->
+  <link rel="preload" href="assets/img/background/frame_001.jpg?v=3" as="image" fetchpriority="high" media="(min-aspect-ratio: 1001/1000) and (min-height: 561px)">
   <link rel="preload" href="assets/img/artwork-compact/frame_001.jpg?v=3" as="image" fetchpriority="high" media="(max-aspect-ratio: 1/1), (max-height: 560px)">
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/home.css">
   <noscript>
     <style>
-      .loader { display: none !important; }
       .scene__art { display: none; }
-      .scene__art-wrap { background: #050506 url("Background/frame_001.jpg?v=3") center / cover no-repeat; }
+      .scene__art-wrap { background: #050506 url("assets/img/background/frame_001.jpg?v=3") center / cover no-repeat; }
       .noscript-nav { position: fixed; left: 50%; bottom: 1.5rem; z-index: 9000; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1rem; padding: .8rem 1rem; background: rgba(5,5,6,.92); border: 1px solid rgba(201,195,184,.3); font-family: monospace; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; width: min(92vw, 46rem); }
       .noscript-nav a { color: #ece6da; }
     </style>
@@ -33,15 +32,6 @@
 </head>
 <body class="is-home" data-page="home">
   <a class="skip-link" href="#main">Skip to the entrance</a>
-
-  <div class="loader" id="loader" role="status" aria-live="polite">
-    <div class="loader__inner">
-      <div class="loader__sigil" aria-hidden="true"><span>L</span></div>
-      <div class="loader__name">lvlypintes</div>
-      <div class="loader__tag">Opening the Codex Noctis</div>
-      <div class="loader__bar" aria-hidden="true"><i></i></div>
-    </div>
-  </div>
 
   <div id="siteHeader"></div>
 
@@ -60,14 +50,14 @@
             draggable="false">
           <script>
             /* Pick the frame set before the browser requests anything: the
-               full-bleed desktop scene uses the 4K frames in Background/, the
-               contained layout its 1920×1080 copies in assets/img/artwork-compact/.
+               full-bleed desktop scene uses the 4K frames in assets/img/background/,
+               the contained layout its 1920×1080 copies in assets/img/artwork-compact/.
                The ?v=3 version must match ARTWORK_VERSION in assets/js/home.js. */
             (function () {
               var art = document.getElementById('sceneArt');
               if (!art) return;
               var contained = window.matchMedia && window.matchMedia('(max-aspect-ratio: 1/1), (max-height: 560px)').matches;
-              art.src = contained ? 'assets/img/artwork-compact/frame_001.jpg?v=3' : 'Background/frame_001.jpg?v=3';
+              art.src = contained ? 'assets/img/artwork-compact/frame_001.jpg?v=3' : 'assets/img/background/frame_001.jpg?v=3';
             })();
           </script>
           <div class="scene__shade" aria-hidden="true"></div>
@@ -127,7 +117,7 @@
       <a href="archive.html">I · The Archive</a>
       <a href="projects.html">II · The Projects</a>
       <a href="sanctum.html">III · The Cyber Sanctum</a>
-      <a href="laboratory.html">IV · The Laboratory</a>
+      <a href="certificates.html">IV · The Certificates</a>
       <a href="artifacts.html">V · The Artifacts</a>
       <a href="contracts.html">VI · The Contracts</a>
     </nav>

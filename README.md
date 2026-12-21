@@ -12,7 +12,7 @@ step, no bundler, no external CDNs.
 | Top-left | I · The Archive | `archive.html` (+ `resume.html`, `assets/Resume.pdf`, `assets/CV.pdf`) |
 | Top-right | II · The Projects | `projects.html` |
 | Mid-right | III · The Cyber Sanctum | `sanctum.html` |
-| Mid-left | IV · The Laboratory | `laboratory.html` |
+| Mid-left | IV · The Certificates | `certificates.html` |
 | Bottom-left | V · The Artifacts | `artifacts.html` |
 | Bottom-right | VI · The Contracts | `contracts.html` |
 
@@ -37,17 +37,20 @@ index.html              Homepage — artwork, hotspots, hover labels, menu, mobi
 archive.html            Chapter I   — intro, journey, objective, résumé panel
 projects.html           Chapter II  — AERIS, Ride Companion, Uniform Detection, commissions
 sanctum.html            Chapter III — CTF honours, disciplines, training, field notes
-laboratory.html         Chapter IV  — skills inventory, principles, experiments
+certificates.html       Chapter IV  — filterable gallery of certificates and seminars
 artifacts.html          Chapter V   — filterable lightbox gallery of concept plates
 contracts.html          Chapter VI  — services, experience ledger, contact form, channels
 resume.html             Printable résumé dossier (Print / Save as PDF)
-Background/             Original 24-frame 4K grayscale artwork (untouched)
 assets/
   css/                  fonts.css, base.css, home.css, pages.css
   fonts/                Self-hosted WOFF2 (Cinzel Decorative, Cormorant Garamond, IBM Plex Mono)
-  img/                  Favicon, generated SVG concept plates, and artwork-compact/ (generated
-                        1920×1080 frame copies for the contained portrait/short layout)
-  js/                   data.js, shell.js, home.js, pages.js
+  img/                  Favicon, generated SVG concept plates, and:
+    background/         Original 24-frame 4K grayscale artwork (untouched)
+    artwork-compact/    Generated 1920×1080 frame copies for the contained portrait/short layout
+    transition/         24-frame thorn-ring sequence played as the page-change transition
+                        (and as the homepage opening), with a synthesized sound effect
+    certificates/       Scans of certificates shown on The Certificates (see below)
+  js/                   data.js, certificates.js, shell.js, home.js, pages.js
   vendor/gsap.min.js    GSAP 3.12.5 (self-hosted)
   Resume.pdf            Uploaded résumé (PDF, 1 page) for download
   CV.pdf                Uploaded curriculum vitae (PDF, 3 pages) for download
@@ -71,15 +74,15 @@ Open `assets/js/data.js` — it is the single source of truth for chapters, hand
 
 ## Artwork
 
-`Background/frame_001.jpg` – `frame_024.jpg` are 24 distinct 3840 × 2160 frames of the same original
+`assets/img/background/frame_001.jpg` – `frame_024.jpg` are 24 distinct 3840 × 2160 frames of the same original
 artwork and are used exactly as supplied. The homepage shows frame 1 immediately (LCP), then loops
 the frames at roughly 8 fps when idle; the loop pauses on hover/focus, while the menu is open, when
 the tab is hidden, and for visitors who prefer reduced motion. Scene geometry (hotspots, intro text,
 labels) is positioned on a 736:414 stage so coordinates never drift from the hands.
 
 To keep phones and small windows light, `assets/img/artwork-compact/frame_001.jpg` – `frame_024.jpg`
-hold 1920 × 1080 copies of every frame (kept under `assets/` so `Background/` stays exactly as
-supplied). The scene is full-bleed on wide, tall windows (4K frames) and contained — never wider
+hold 1920 × 1080 copies of every frame (kept under `assets/` so `assets/img/background/` stays
+exactly as supplied). The scene is full-bleed on wide, tall windows (4K frames) and contained — never wider
 than about 54rem — when the window is portrait or shorter than 561px, and that layout streams the
 compact set instead. Regenerate it after replacing the 4K frames (requires
 [ffmpeg](https://ffmpeg.org/)):
@@ -88,13 +91,13 @@ compact set instead. Regenerate it after replacing the 4K frames (requires
 New-Item -ItemType Directory -Force assets/img/artwork-compact | Out-Null
 1..24 | ForEach-Object {
   $n = '{0:d3}' -f $_
-  ffmpeg -y -loglevel error -i "Background/frame_$n.jpg" -vf "scale=1920:1080:flags=lanczos" -q:v 3 "assets/img/artwork-compact/frame_$n.jpg"
+  ffmpeg -y -loglevel error -i "assets/img/background/frame_$n.jpg" -vf "scale=1920:1080:flags=lanczos" -q:v 3 "assets/img/artwork-compact/frame_$n.jpg"
 }
 ```
 
 **Replacing the frames:** the files keep the same names, and JPEGs are served with a day-long
 cache header, so a browser that saw an older set would otherwise keep showing it. Every frame URL
-therefore ends in `?v=3`. When you swap `Background/frame_*.jpg`, regenerate the compact set and
+therefore ends in `?v=3`. When you swap `assets/img/background/frame_*.jpg`, regenerate the compact set and
 bump that number in two places — `ARTWORK_VERSION` in `assets/js/home.js` and the `?v=3` in
 `index.html` (two preloads, the no-JavaScript fallback style, and the small inline script that
 sets the first frame). Hard-refresh once (Ctrl+F5) if a tab still shows the previous artwork after
@@ -119,6 +122,30 @@ node scripts/generate-art.mjs
 
 Replace any `assets/img/*.svg` with real screenshots/renders (keep the filename) or edit the
 generator and rerun it.
+
+## Certificates
+
+Chapter IV (`certificates.html`) is a filterable gallery of certificates, seminars, and courses.
+Everything on it comes from the list in `assets/js/certificates.js`, which is rendered into cards
+by `initCertificates()` in `assets/js/pages.js` before the shared filters and lightbox attach. The
+filter buttons and counts are generated from the categories in use, so no HTML edits are needed.
+
+The list starts with the eight entries from the **Seminars & Certifications** section of the CV
+(`assets/CV.pdf`). Until a scan is added, each entry shows an engraved seal plate with its number,
+title, and issuer.
+
+To turn an entry into a real certificate:
+
+1. Save the scan in `assets/img/certificates/` (JPG, PNG, or WebP; landscape A4 works best).
+2. Open `assets/js/certificates.js` and set the entry's `image` field, e.g.
+   `image: 'assets/img/certificates/cisco-cybersecurity-defense-analyst.jpg'`.
+3. Reload the page. The card now shows the scan and opens it in the lightbox on click.
+   If a file is missing or fails to load, the card quietly falls back to the seal plate.
+
+To add another certificate, copy an entry, give it a unique `id`, and fill in `title`, `issuer`,
+`date`, `categories`, `image`, and optionally `link` (a credential URL or PDF). The comment at the
+top of `assets/js/certificates.js` repeats these steps. New categories can be added to the
+`categories` map in the same file.
 
 ## Résumé / CV
 
@@ -176,6 +203,9 @@ paths live in `PAPER_DOCS` in `assets/js/pages.js`.
 - Contact email (`lovelypintes@gmail.com`) and phone (`0992 955 9256`) come from the uploaded résumé.
   The LinkedIn URL is not yet listed.
 - Concept plates stand in for real screenshots, photos, and renders.
+- The eight seed entries on The Certificates list the seminars and certifications from the CV but
+  have no scans yet, so they show engraved seal plates until `image` is filled in
+  `assets/js/certificates.js`.
 - The **Ride Companion** case study is written as an in-progress personal concept; repository, demo,
   and final details are marked “available on request”.
 - GMSAMS and Sleepywears.ph live deployments were offline at the time of writing, so only source

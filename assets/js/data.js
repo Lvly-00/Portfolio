@@ -39,14 +39,14 @@
       href: 'sanctum.html'
     },
     {
-      id: 'laboratory',
+      id: 'certificates',
       roman: 'IV',
       folio: 'Folio 04',
-      title: 'The Laboratory',
-      short: 'Skills & Tools',
-      tagline: 'Instruments of creation.',
-      description: 'Languages, frameworks, and tools arranged as an occult inventory of craft.',
-      href: 'laboratory.html'
+      title: 'The Certificates',
+      short: 'Certificates & Seminars',
+      tagline: 'Seals of the craft.',
+      description: 'Seminars, certifications, and professional courses — the proof of the craft, kept in one gallery.',
+      href: 'certificates.html'
     },
     {
       id: 'artifacts',
@@ -77,7 +77,7 @@
    */
   const hands = [
     { id: 'archive',    x: 24.6, y: 27.3, w: 17.0, h: 26.0, side: 'left',  place: 'below' },
-    { id: 'laboratory', x: 22.8, y: 50.9, w: 20.0, h: 22.5, side: 'left',  place: 'below' },
+    { id: 'certificates', x: 22.8, y: 50.9, w: 20.0, h: 22.5, side: 'left',  place: 'below' },
     { id: 'artifacts',  x: 29.0, y: 79.2, w: 24.0, h: 19.5, side: 'left',  place: 'above' },
     { id: 'projects',   x: 76.2, y: 27.1, w: 16.4, h: 26.0, side: 'right', place: 'below' },
     { id: 'sanctum',    x: 76.8, y: 51.6, w: 22.8, h: 23.0, side: 'right', place: 'below' },

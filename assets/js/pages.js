@@ -1,7 +1,8 @@
 /* global window, document, navigator, sessionStorage, IntersectionObserver */
 /**
  * LVLY — Codex Noctis · Chapter pages
- * Chapter pager, collection filters, lightbox gallery, contact form, resume printing.
+ * Chapter pager, collection filters, certificates gallery, lightbox gallery,
+ * contact form, paper stack, resume printing.
  */
 (function () {
   'use strict';
@@ -13,6 +14,13 @@
   const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const pad = (value) => String(value).padStart(2, '0');
+  const escapeHtml = (value) =>
+    String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
 
   /* ------------------------------------------------------------------------
      Chapter pager
@@ -42,7 +50,122 @@
   }
 
   /* ------------------------------------------------------------------------
-     Collection filters (projects, artifacts)
+     Certificates gallery (certificates.html)
+     Cards and filter buttons are built from window.LVLY_CERTIFICATES
+     (assets/js/certificates.js) before the filters and lightbox attach.
+     ------------------------------------------------------------------------ */
+
+  function initCertificates() {
+    const grid = $('[data-certificates-grid]');
+    if (!grid) return;
+    const source = window.LVLY_CERTIFICATES || {};
+    const items = Array.isArray(source.items) ? source.items : [];
+    const labels = source.categories || {};
+    const group = $('[data-filter-group="certificates"]');
+    const result = $('[data-filter-result="certificates"]');
+    const empty = $('[data-certificates-empty]');
+    const icon = (name) => (LVLY.icon ? LVLY.icon(name) : '');
+
+    const labelFor = (token) =>
+      labels[token] || String(token).replace(/[-_]+/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+    const tokensOf = (item) =>
+      (Array.isArray(item.categories) ? item.categories : [item.categories]).filter(Boolean).map(String);
+    const safeHref = (value) => {
+      const href = String(value || '').trim();
+      return /^(https?:|mailto:|assets\/|[\w./-]+\.pdf($|[?#]))/i.test(href) ? href : '';
+    };
+
+    if (!items.length) {
+      if (empty) empty.hidden = false;
+      if (group) group.hidden = true;
+      if (result) result.hidden = true;
+      return;
+    }
+
+    // Filter buttons: "All Certificates" plus every category that has an entry.
+    if (group) {
+      const used = [];
+      items.forEach((item) => tokensOf(item).forEach((token) => {
+        if (!used.includes(token)) used.push(token);
+      }));
+      const ordered = Object.keys(labels).filter((token) => used.includes(token));
+      used.forEach((token) => {
+        if (!ordered.includes(token)) ordered.push(token);
+      });
+      group.innerHTML = [
+        '<button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">All Certificates <span class="filter-btn__count"></span></button>',
+        ...ordered.map(
+          (token) =>
+            `<button class="filter-btn" type="button" data-filter="${escapeHtml(token)}" aria-pressed="false">${escapeHtml(labelFor(token))} <span class="filter-btn__count"></span></button>`
+        )
+      ].join('');
+    }
+
+    const sealPlate = (item, number) => `
+      <div class="cert-plate" aria-hidden="true">
+        <span class="cert-plate__seal">${escapeHtml(number)}</span>
+        <span class="cert-plate__kicker">Certificate</span>
+        <span class="cert-plate__title">${escapeHtml(item.title || 'Untitled Certificate')}</span>
+        <span class="cert-plate__issuer">${escapeHtml(item.issuer || '')}</span>
+      </div>`;
+
+    grid.innerHTML = items
+      .map((item, index) => {
+        const number = pad(index + 1);
+        const tokens = tokensOf(item);
+        const label = tokens.map(labelFor).join(' · ');
+        const title = item.title || 'Untitled Certificate';
+        const issuer = item.issuer || '';
+        const date = item.date || '';
+        const description = item.description || '';
+        const link = safeHref(item.link);
+        const image = String(item.image || '').trim();
+        const desc = [issuer, date].filter(Boolean).join(' · ') + (description ? `. ${description}` : '');
+        const category = [label, date].filter(Boolean).join(' · ');
+        const frame = image
+          ? `<button class="cert-card__frame" type="button" data-lightbox data-lightbox-group="certificates" data-full="${escapeHtml(image)}" data-title="${escapeHtml(title)}" data-category="${escapeHtml(category)}" data-desc="${escapeHtml(desc)}" aria-label="Open certificate: ${escapeHtml(title)}">
+              <img src="${escapeHtml(image)}" alt="Certificate: ${escapeHtml(title)}" loading="lazy" decoding="async">
+              <span class="cert-card__expand" aria-hidden="true">${icon('icon-expand')}</span>
+            </button>`
+          : `<div class="cert-card__frame cert-card__frame--seal">${sealPlate(item, number)}</div>`;
+        return `
+          <article class="cert-card" data-reveal data-categories="${escapeHtml(tokens.join(' '))}">
+            ${frame}
+            <div class="cert-card__body">
+              <div class="cert-card__top">
+                <span class="cert-card__no">No. ${number}</span>
+                ${label ? `<span class="cert-card__tag">${escapeHtml(label)}</span>` : ''}
+              </div>
+              <h3 class="cert-card__title">${escapeHtml(title)}</h3>
+              ${issuer ? `<p class="cert-card__issuer">${escapeHtml(issuer)}</p>` : ''}
+              <div class="cert-card__foot">
+                ${date ? `<span class="cert-card__date">${escapeHtml(date)}</span>` : '<span></span>'}
+                ${link ? `<a class="cert-card__link" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">View credential ${icon('icon-arrow')}</a>` : ''}
+              </div>
+            </div>
+          </article>`;
+      })
+      .join('');
+
+    // A missing or broken scan falls back to the engraved seal plate, so the
+    // card stays intact and never shows a broken-image icon.
+    $$('img', grid).forEach((img) => {
+      img.addEventListener(
+        'error',
+        () => {
+          const frame = img.closest('.cert-card__frame');
+          const card = img.closest('.cert-card');
+          if (!frame || !card) return;
+          const index = $$('.cert-card', grid).indexOf(card);
+          frame.outerHTML = `<div class="cert-card__frame cert-card__frame--seal">${sealPlate(items[index] || {}, pad(index + 1))}</div>`;
+        },
+        { once: true }
+      );
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Collection filters (projects, artifacts, certificates)
      ------------------------------------------------------------------------ */
 
   function initFilters() {
@@ -598,6 +721,7 @@
      ------------------------------------------------------------------------ */
 
   function initPages() {
+    initCertificates();
     hydratePager();
     initFilters();
     initLightbox();
