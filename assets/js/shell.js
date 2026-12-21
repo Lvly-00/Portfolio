@@ -2,7 +2,7 @@
 /**
  * LVLY — Codex Noctis · Shared shell
  * Injects the header, menu, footer, icons and atmosphere; handles transitions,
- * reveal animations, ambient sound, fullscreen, the cursor and the chapter menu.
+ * reveal animations, the ambient soundscape, fullscreen, the cursor and the chapter menu.
  */
 (function () {
   'use strict';
@@ -67,7 +67,7 @@
           <span class="brand__sub">Digital Creator / Developer</span>
         </a>
         <div class="header-actions">
-          <button class="chrome-btn" type="button" data-sound-toggle aria-pressed="false" aria-label="Enable ambient sound" title="Ambient sound">
+          <button class="chrome-btn" type="button" data-sound-toggle aria-pressed="false" aria-label="Enable ambient music" title="Ambient music — gothic choir, wind &amp; leaves">
             <span data-sound-icon>${icon('icon-volume-off')}</span>
             <span class="chrome-btn__slash" aria-hidden="true"></span>
           </button>
@@ -358,93 +358,472 @@
   }
 
   /* ------------------------------------------------------------------------
-     Ambient sound — a quiet, original drone synthesized in the browser
+     Ambient soundscape — "The Codex Breathes"
+     An original, layered soundscape synthesized in the browser: a slow choir
+     progression in D minor with sparse bell tones, night wind, and rustling
+     leaves. No audio files are loaded and nothing auto-plays; the visitor
+     starts it with the sound button. The choice is remembered for the tab so
+     the same soundscape can return on the next chapter after a first click or
+     key press (browsers only allow audio after a gesture).
      ------------------------------------------------------------------------ */
+
+  const SOUND_KEY = 'lvly:soundscape';
+  const SOUND_LEVEL = 0.32;
+
+  function readSoundPref() {
+    try {
+      return window.sessionStorage.getItem(SOUND_KEY) === 'on';
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function writeSoundPref(on) {
+    try {
+      window.sessionStorage.setItem(SOUND_KEY, on ? 'on' : 'off');
+    } catch (error) {
+      // Private mode or a locked-down browser: sound simply won't persist.
+    }
+  }
 
   function createAmbient() {
     let ctx = null;
     let master = null;
-    let nodes = [];
-    let playing = false;
+    let convolver = null;
+    let musicBus = null;
+    let windBus = null;
+    let leafBus = null;
+    let bellBus = null;
+    let leafGain = null;
+    let leafFilter = null;
+    let playing = false; // the visitor wants sound
+    let chordAt = 0;
+    let chordStep = 0;
+    let bellAt = 0;
+    let bellStep = 0;
+    let leafAt = 0;
+    let sequenceOrigin = 0;
+    let scheduler = 0;
+    let suspendTimer = 0;
+
+    // A slow lament in D minor. Each chord is voiced from a low root up to an
+    // airy top note; `bells` are the notes the sparse chime may visit while
+    // that chord is sounding.
+    const PROGRESSION = [
+      { notes: [73.42, 110.0, 146.83, 174.61, 220.0, 293.66], bells: [587.33, 440.0, 698.46], label: 'i' },
+      { notes: [58.27, 87.31, 116.54, 146.83, 174.61, 233.08], bells: [466.16, 587.33, 698.46], label: 'VI' },
+      { notes: [49.0, 98.0, 146.83, 196.0, 233.08, 293.66], bells: [392.0, 587.33, 783.99], label: 'iv' },
+      { notes: [55.0, 82.41, 110.0, 138.59, 164.81, 220.0], bells: [440.0, 554.37, 659.25], label: 'V' }
+    ];
+    const CHORD_STEP = 9.0; // seconds between chord starts
+    const CHORD_HOLD = 10.6; // how long each chord is held before releasing
+    const CHORD_ATTACK = 3.4;
+    const CHORD_RELEASE = 4.6;
+
+    function makeNoise(kind, seconds) {
+      const length = Math.floor(ctx.sampleRate * seconds);
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      if (kind === 'pink') {
+        // Paul Kellet's economy pink-noise filter — softer than white noise.
+        let b0 = 0; let b1 = 0; let b2 = 0; let b3 = 0; let b4 = 0; let b5 = 0; let b6 = 0;
+        for (let i = 0; i < length; i += 1) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.969 * b2 + white * 0.153852;
+          b3 = 0.8665 * b3 + white * 0.3104856;
+          b4 = 0.55 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.016898;
+          data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
+          b6 = white * 0.115926;
+        }
+      } else {
+        for (let i = 0; i < length; i += 1) data[i] = Math.random() * 2 - 1;
+      }
+      return buffer;
+    }
+
+    function makeImpulse(seconds, decay) {
+      // A synthetic cathedral tail: filtered noise that darkens as it fades.
+      const rate = ctx.sampleRate;
+      const length = Math.floor(rate * seconds);
+      const impulse = ctx.createBuffer(2, length, rate);
+      const preDelay = Math.floor(rate * 0.018);
+      for (let channel = 0; channel < 2; channel += 1) {
+        const data = impulse.getChannelData(channel);
+        let lowpassed = 0;
+        for (let i = preDelay; i < length; i += 1) {
+          const t = (i - preDelay) / (length - preDelay);
+          const white = Math.random() * 2 - 1;
+          lowpassed += (white - lowpassed) * (0.34 - 0.24 * t);
+          data[i] = lowpassed * Math.pow(1 - t, decay);
+        }
+      }
+      return impulse;
+    }
+
+    // Connects a layer to the dry path and to the cathedral reverb at
+    // independent levels, so bells can sit far back in the nave while the
+    // wind stays close and present.
+    function route(node, dryLevel, wetLevel) {
+      const dry = ctx.createGain();
+      dry.gain.value = dryLevel;
+      node.connect(dry).connect(master);
+      const wet = ctx.createGain();
+      wet.gain.value = wetLevel;
+      node.connect(wet).connect(convolver);
+    }
+
+    function playChord(chord, time, step) {
+      const weights = [0.07, 0.085, 0.1, 0.09, 0.075, 0.055];
+      const pans = [-0.18, 0.22, -0.3, 0.3, -0.12, 0.16];
+      chord.notes.forEach((freq, index) => {
+        const weight = weights[index];
+        const hold = time + CHORD_HOLD;
+        const end = hold + CHORD_RELEASE;
+        const env = ctx.createGain();
+        const tone = ctx.createBiquadFilter();
+        tone.type = 'lowpass';
+        tone.frequency.value = 680 + index * 210 + (step % 2) * 50;
+        tone.Q.value = 0.35;
+        env.gain.setValueAtTime(0.0001, time);
+        env.gain.linearRampToValueAtTime(weight, time + CHORD_ATTACK);
+        env.gain.setValueAtTime(weight, hold);
+        env.gain.linearRampToValueAtTime(0.0001, end);
+        tone.connect(env);
+        if (ctx.createStereoPanner) {
+          const pan = ctx.createStereoPanner();
+          pan.pan.value = pans[index];
+          env.connect(pan).connect(musicBus);
+        } else {
+          env.connect(musicBus);
+        }
+
+        // Two slightly detuned saws give each note a breathing, choral body.
+        [-6, 7].forEach((cents) => {
+          const osc = ctx.createOscillator();
+          const mix = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.value = freq;
+          osc.detune.value = cents + (step % 4) * 2;
+          mix.gain.value = 0.5;
+          osc.connect(mix).connect(tone);
+          osc.start(time);
+          osc.stop(end + 0.2);
+        });
+
+        // A pure sine reinforces the two lowest notes so the chord has weight.
+        if (index < 2) {
+          const sub = ctx.createOscillator();
+          const subGain = ctx.createGain();
+          sub.type = 'sine';
+          sub.frequency.value = freq;
+          subGain.gain.value = index === 0 ? 0.55 : 0.3;
+          sub.connect(subGain).connect(tone);
+          sub.start(time);
+          sub.stop(end + 0.2);
+        }
+      });
+    }
+
+    function playBell(freq, time, level) {
+      // A soft glassy bell: a sine fundamental plus inharmonic partials that
+      // fade faster than the root, which gives the strike its "ting".
+      [
+        [1, 1, 4.6],
+        [2.0, 0.3, 2.9],
+        [2.76, 0.13, 1.8],
+        [5.4, 0.045, 0.9]
+      ].forEach(([ratio, amp, decay]) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq * ratio;
+        gain.gain.setValueAtTime(0.0001, time);
+        gain.gain.linearRampToValueAtTime(level * amp, time + 0.014);
+        gain.gain.exponentialRampToValueAtTime(0.0001, time + failureSafe(decay));
+        osc.connect(gain).connect(bellBus);
+        osc.start(time);
+        osc.stop(time + decay + 0.3);
+      });
+    }
+
+    function failureSafe(value) {
+      return Math.max(0.01, value);
+    }
+
+    function startWind(pink, white) {
+      windBus = ctx.createGain();
+      windBus.gain.value = 0.55;
+      route(windBus, 0.9, 0.18);
+
+      // Low wind: pink noise through a slow band-pass that drifts like a
+      // draught moving through an old corridor.
+      const low = ctx.createBufferSource();
+      low.buffer = pink;
+      low.loop = true;
+      const lowBand = ctx.createBiquadFilter();
+      lowBand.type = 'bandpass';
+      lowBand.frequency.value = 420;
+      lowBand.Q.value = 0.55;
+      const lowGain = ctx.createGain();
+      lowGain.gain.value = 0.8;
+      const gust = ctx.createOscillator();
+      const gustDepth = ctx.createGain();
+      gust.frequency.value = 0.045;
+      gustDepth.gain.value = 0.3;
+      gust.connect(gustDepth).connect(lowGain.gain);
+      const drift = ctx.createOscillator();
+      const driftDepth = ctx.createGain();
+      drift.frequency.value = 0.028;
+      driftDepth.gain.value = 135;
+      drift.connect(driftDepth).connect(lowBand.frequency);
+      low.connect(lowBand).connect(lowGain).connect(windBus);
+
+      // High air: white noise through a wide, quiet band — the hiss above the
+      // trees that makes the wind feel like it has leaves in it.
+      const high = ctx.createBufferSource();
+      high.buffer = white;
+      high.loop = true;
+      const highBand = ctx.createBiquadFilter();
+      highBand.type = 'bandpass';
+      highBand.frequency.value = 1400;
+      highBand.Q.value = 0.4;
+      const highGain = ctx.createGain();
+      highGain.gain.value = 0.22;
+      const sigh = ctx.createOscillator();
+      const sighDepth = ctx.createGain();
+      sigh.frequency.value = 0.068;
+      sighDepth.gain.value = 0.1;
+      sigh.connect(sighDepth).connect(highGain.gain);
+      const sweep = ctx.createOscillator();
+      const sweepDepth = ctx.createGain();
+      sweep.frequency.value = 0.05;
+      sweepDepth.gain.value = 420;
+      sweep.connect(sweepDepth).connect(highBand.frequency);
+      high.connect(highBand).connect(highGain).connect(windBus);
+
+      low.start();
+      high.start();
+      gust.start();
+      drift.start();
+      sigh.start();
+      sweep.start();
+    }
+
+    function startLeaves(white) {
+      leafBus = ctx.createGain();
+      leafBus.gain.value = 1.0;
+      route(leafBus, 0.85, 0.25);
+
+      const source = ctx.createBufferSource();
+      source.buffer = white;
+      source.loop = true;
+      leafFilter = ctx.createBiquadFilter();
+      leafFilter.type = 'bandpass';
+      leafFilter.frequency.value = 3600;
+      leafFilter.Q.value = 0.6;
+      leafGain = ctx.createGain();
+      leafGain.gain.value = 0.0001;
+      source.connect(leafFilter).connect(leafGain).connect(leafBus);
+      source.start();
+    }
+
+    // One "breath" through the leaves: a handful of tiny, irregular swells
+    // clustered inside about a second and a half, then a pause of one to four
+    // seconds before the next breath.
+    function scheduleLeaves(time) {
+      const bursts = 3 + Math.floor(Math.random() * 6);
+      let at = time;
+      for (let i = 0; i < bursts; i += 1) {
+        at += 0.045 + Math.random() * 0.16;
+        const peak = 0.17 + Math.random() * 0.32;
+        const rise = 0.02 + Math.random() * 0.05;
+        const fall = 0.11 + Math.random() * 0.22;
+        leafGain.gain.setTargetAtTime(peak, at, rise);
+        leafGain.gain.setTargetAtTime(0.0001, at + rise + fall, fall * 0.5);
+        if (Math.random() < 0.4) {
+          leafFilter.frequency.setTargetAtTime(2500 + Math.random() * 2500, at, 0.12);
+        }
+      }
+      leafFilter.frequency.setTargetAtTime(3300 + Math.random() * 900, at + 0.9, 0.7);
+      leafAt = at + 1.0 + Math.random() * 3.0;
+    }
 
     function build() {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return false;
       ctx = new AudioCtx();
+
       master = ctx.createGain();
-      master.gain.value = 0;
-      master.connect(ctx.destination);
+      master.gain.value = 0.0001;
+      const compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.value = -16;
+      compressor.knee.value = 18;
+      compressor.ratio.value = 2.5;
+      compressor.attack.value = 0.03;
+      compressor.release.value = 0.45;
+      master.connect(compressor).connect(ctx.destination);
 
-      // Low choir-like drone
-      [55, 82.5, 110, 164.8].forEach((freq, index) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = index === 3 ? 'sine' : 'triangle';
-        osc.frequency.value = freq;
-        osc.detune.value = index % 2 ? 4 : -3;
-        gain.gain.value = [0.28, 0.13, 0.09, 0.035][index];
-        osc.connect(gain).connect(master);
-        osc.start();
-        nodes.push(osc);
-      });
+      convolver = ctx.createConvolver();
+      convolver.buffer = makeImpulse(3.6, 2.6);
+      convolver.connect(master);
 
-      // Slow breathing modulation
-      const lfo = ctx.createOscillator();
-      const lfoGain = ctx.createGain();
-      lfo.frequency.value = 0.07;
-      lfoGain.gain.value = 9;
-      lfo.connect(lfoGain).connect(nodes[1].detune);
-      lfo.start();
-      nodes.push(lfo);
+      musicBus = ctx.createGain();
+      musicBus.gain.value = 0.5;
+      route(musicBus, 0.85, 0.7);
 
-      // Filtered wind from generated noise
-      const length = ctx.sampleRate * 4;
-      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-      const channel = buffer.getChannelData(0);
-      let last = 0;
-      for (let i = 0; i < length; i += 1) {
-        const white = Math.random() * 2 - 1;
-        last = (last + 0.02 * white) / 1.02;
-        channel[i] = last * 2.6;
-      }
-      const noise = ctx.createBufferSource();
-      noise.buffer = buffer;
-      noise.loop = true;
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.value = 320;
-      filter.Q.value = 0.7;
-      const noiseGain = ctx.createGain();
-      noiseGain.gain.value = 0.14;
-      noise.connect(filter).connect(noiseGain).connect(master);
-      noise.start();
-      nodes.push(noise);
+      bellBus = ctx.createGain();
+      bellBus.gain.value = 0.85;
+      route(bellBus, 0.55, 0.95);
+
+      const pink = makeNoise('pink', 7);
+      const white = makeNoise('white', 5);
+      startWind(pink, white);
+      startLeaves(white);
       return true;
     }
 
+    function stopScheduler() {
+      if (scheduler) {
+        window.clearInterval(scheduler);
+        scheduler = 0;
+      }
+    }
+
+    // Closing the context drops every scheduled chord, bell, and leaf burst in
+    // one go, so a later start always begins from a clean bar.
+    function teardown() {
+      stopScheduler();
+      if (suspendTimer) {
+        window.clearTimeout(suspendTimer);
+        suspendTimer = 0;
+      }
+      if (ctx) {
+        try { ctx.close().catch(() => {}); } catch (error) { /* already closed */ }
+      }
+      ctx = null;
+      master = null;
+      convolver = null;
+      musicBus = null;
+      windBus = null;
+      leafBus = null;
+      bellBus = null;
+      leafGain = null;
+      leafFilter = null;
+      chordAt = 0;
+      bellAt = 0;
+      leafAt = 0;
+      chordStep = 0;
+      bellStep = 0;
+      sequenceOrigin = 0;
+    }
+
+    function schedule() {
+      if (!ctx || !playing || document.hidden || ctx.state !== 'running') return;
+      const now = ctx.currentTime;
+
+      // If timers were throttled, skip ahead instead of firing missed chords.
+      if (chordAt < now - 0.5) chordAt = now + 0.08;
+      while (chordAt < now + 0.7) {
+        const chord = PROGRESSION[(chordStep % PROGRESSION.length + PROGRESSION.length) % PROGRESSION.length];
+        playChord(chord, chordAt, chordStep);
+        chordStep += 1;
+        chordAt += CHORD_STEP;
+      }
+
+      if (bellAt < now - 0.5) bellAt = now + 0.6;
+      while (bellAt < now + 0.9) {
+        const age = Math.max(0, bellAt - sequenceOrigin);
+        const chord = PROGRESSION[Math.floor(age / CHORD_STEP) % PROGRESSION.length];
+        if (bellStep % 6 !== 4) {
+          const note = chord.bells[bellStep % chord.bells.length];
+          const level = 0.085 + (bellStep % 3) * 0.012;
+          playBell(note, bellAt, level);
+        }
+        bellStep += 1;
+        bellAt += 3.4 + Math.random() * 2.8;
+      }
+
+      if (leafAt < now - 0.5) leafAt = now + 0.4;
+      while (leafAt < now + 0.9) scheduleLeaves(leafAt);
+    }
+
+    function startScheduler() {
+      stopScheduler();
+      scheduler = window.setInterval(schedule, 250);
+      schedule();
+    }
+
     async function start() {
+      if (playing) return true;
+      // A teardown was pending after a recent stop: finish it now so the new
+      // soundscape starts from a clean bar instead of layering over old notes.
+      if (suspendTimer) {
+        window.clearTimeout(suspendTimer);
+        suspendTimer = 0;
+        teardown();
+      }
       if (!ctx && !build()) return false;
       try {
         if (ctx.state === 'suspended') await ctx.resume();
       } catch (error) {
         return false;
       }
-      const now = ctx.currentTime;
-      master.gain.cancelScheduledValues(now);
-      master.gain.setValueAtTime(master.gain.value, now);
-      master.gain.linearRampToValueAtTime(0.075, now + 1.6);
+      if (ctx.state !== 'running') return false;
+      if (playing) return true;
       playing = true;
+
+      const now = ctx.currentTime;
+      sequenceOrigin = now + 0.12;
+      chordAt = sequenceOrigin;
+      chordStep = 0;
+      bellStep = 0;
+      bellAt = now + 3.6;
+      leafAt = now + 1.4;
+      schedule();
+
+      master.gain.cancelScheduledValues(now);
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.linearRampToValueAtTime(SOUND_LEVEL, now + 2.6);
+
+      if (document.hidden) {
+        stopScheduler();
+        try { await ctx.suspend(); } catch (error) { /* ignore */ }
+      } else {
+        startScheduler();
+      }
       return true;
     }
 
     function stop() {
+      playing = false;
+      stopScheduler();
       if (!ctx || !master) return;
       const now = ctx.currentTime;
       master.gain.cancelScheduledValues(now);
-      master.gain.setValueAtTime(master.gain.value, now);
-      master.gain.linearRampToValueAtTime(0.0001, now + 0.65);
-      playing = false;
+      master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
+      master.gain.linearRampToValueAtTime(0.0001, now + 0.9);
+      if (suspendTimer) window.clearTimeout(suspendTimer);
+      suspendTimer = window.setTimeout(() => {
+        if (!playing) teardown();
+      }, 1000);
     }
+
+    // Pause when the tab is hidden and pick the sequence back up when it
+    // returns, so a background tab never keeps making noise or burning CPU.
+    document.addEventListener('visibilitychange', () => {
+      if (!playing || !ctx) return;
+      if (document.hidden) {
+        stopScheduler();
+        ctx.suspend().catch(() => {});
+      } else {
+        ctx.resume().then(() => {
+          if (playing) startScheduler();
+        }).catch(() => {});
+      }
+    });
 
     return { start, stop, isPlaying: () => playing };
   }
@@ -457,35 +836,61 @@
     function paint(on) {
       buttons.forEach((button) => {
         button.setAttribute('aria-pressed', String(on));
-        button.setAttribute('aria-label', on ? 'Mute ambient sound' : 'Enable ambient sound');
-        button.title = on ? 'Mute ambient sound' : 'Ambient sound';
+        button.setAttribute('aria-label', on ? 'Mute ambient music' : 'Enable ambient music');
+        button.title = on ? 'Mute ambient music — gothic choir, wind & leaves' : 'Ambient music — gothic choir, wind & leaves';
         const slot = button.querySelector('[data-sound-icon]');
         if (slot) slot.innerHTML = icon(on ? 'icon-volume' : 'icon-volume-off');
       });
     }
 
+    async function enable() {
+      const started = await ambient.start();
+      paint(started);
+      writeSoundPref(started);
+      return started;
+    }
+
+    function disable() {
+      ambient.stop();
+      paint(false);
+      writeSoundPref(false);
+    }
+
     buttons.forEach((button) => {
       button.addEventListener('click', async () => {
-        if (ambient.isPlaying()) {
-          ambient.stop();
-          paint(false);
-        } else {
-          const started = await ambient.start();
-          paint(started);
-        }
+        if (ambient.isPlaying()) disable();
+        else await enable();
       });
     });
 
-    document.addEventListener('visibilitychange', () => {
-      if (!ambient.isPlaying()) return;
-      // Do not keep audio running in a hidden tab.
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) {
-        // The ambient controller handles fading; a page reload simply resets sound.
-      }
-    });
-
-    paint(false);
+    // Returning to a chapter after turning the music on: browsers only let an
+    // AudioContext run after a gesture, so try immediately and otherwise start
+    // on the visitor's first click, tap, or key press on this page.
+    if (readSoundPref()) {
+      const wake = async (event) => {
+        // The sound button keeps its own toggle; let the click handler handle it.
+        if (event && event.type === 'pointerdown' && event.target && event.target.closest && event.target.closest('[data-sound-toggle]')) return;
+        window.removeEventListener('pointerdown', wake, true);
+        window.removeEventListener('keydown', wake, true);
+        window.removeEventListener('touchstart', wake, true);
+        const started = await ambient.start();
+        paint(started || ambient.isPlaying());
+      };
+      paint(true);
+      window.addEventListener('pointerdown', wake, true);
+      window.addEventListener('keydown', wake, true);
+      window.addEventListener('touchstart', wake, true);
+      // Some browsers allow a returning visitor's audio straight away.
+      ambient.start().then((started) => {
+        if (started) {
+          window.removeEventListener('pointerdown', wake, true);
+          window.removeEventListener('keydown', wake, true);
+          window.removeEventListener('touchstart', wake, true);
+        }
+      }).catch(() => {});
+    } else {
+      paint(false);
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -634,15 +1039,6 @@
     });
   }
 
-  function initSoundVisibility() {
-    // Mark the sound icon as off when the tab is hidden; no sound is auto-played.
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden && document.body.classList.contains('is-leaving')) {
-        // Navigation is happening; the next document starts silent.
-      }
-    });
-  }
-
   function initShell() {
     injectSprite();
     buildHeader();
@@ -654,7 +1050,6 @@
     initHeaderScroll();
     initReveals();
     initSound();
-    initSoundVisibility();
     initFullscreen();
     initCursor();
     initMisc();

@@ -41,7 +41,8 @@ laboratory.html         Chapter IV  — skills inventory, principles, experiment
 artifacts.html          Chapter V   — filterable lightbox gallery of concept plates
 contracts.html          Chapter VI  — services, experience ledger, contact form, channels
 resume.html             Printable résumé dossier (Print / Save as PDF)
-Background/             Original 24-frame grayscale artwork (untouched)
+Background/             Original 24-frame 4K grayscale artwork (untouched)
+  compact/              Generated 1920×1080 copies used by the contained (portrait/short) layout
 assets/
   css/                  fonts.css, base.css, home.css, pages.css
   fonts/                Self-hosted WOFF2 (Cinzel Decorative, Cormorant Garamond, IBM Plex Mono)
@@ -69,11 +70,32 @@ Open `assets/js/data.js` — it is the single source of truth for chapters, hand
 
 ## Artwork
 
-`Background/frame_001.jpg` – `frame_024.jpg` are 24 distinct 736 × 414 frames of the same original
+`Background/frame_001.jpg` – `frame_024.jpg` are 24 distinct 3840 × 2160 frames of the same original
 artwork and are used exactly as supplied. The homepage shows frame 1 immediately (LCP), then loops
 the frames at roughly 8 fps when idle; the loop pauses on hover/focus, while the menu is open, when
 the tab is hidden, and for visitors who prefer reduced motion. Scene geometry (hotspots, intro text,
 labels) is positioned on a 736:414 stage so coordinates never drift from the hands.
+
+To keep phones and small windows light, `Background/compact/frame_001.jpg` – `frame_024.jpg` hold
+1920 × 1080 copies of every frame. The scene is full-bleed on wide, tall windows (4K frames) and
+contained — never wider than about 54rem — when the window is portrait or shorter than 561px, and
+that layout streams the compact set instead. Regenerate it after replacing the 4K frames (requires
+[ffmpeg](https://ffmpeg.org/)):
+
+```powershell
+New-Item -ItemType Directory -Force Background/compact | Out-Null
+1..24 | ForEach-Object {
+  $n = '{0:d3}' -f $_
+  ffmpeg -y -loglevel error -i "Background/frame_$n.jpg" -vf "scale=1920:1080:flags=lanczos" -q:v 4 "Background/compact/frame_$n.jpg"
+}
+```
+
+The player streams the loop instead of downloading all 24 frames up front: it keeps two requests
+in flight and a short runway of decoded frames (four ahead of the one on screen), and drops frames
+behind it so the 4K bitmaps do not pile up in memory; dropped frames are re-read from the browser
+cache on the next lap. Visitors on Save-Data or a 2G connection, and those who prefer reduced
+motion, simply keep the first frame as a still — so if you swap the artwork, make sure
+`frame_001.jpg` also works as a standalone poster.
 
 ## Concept plates
 
@@ -101,7 +123,18 @@ Both should be reviewed for accuracy before sharing; nothing in them is auto-gen
 
 - **Navigation:** GSAP-driven page transitions where available, with a CSS fallback; the full-screen
   chapter menu is focus-trapped, closable with `Esc`, and keyboard operable.
-- **Sound:** an original low WebAudio drone, off by default and started only by a deliberate click.
+- **Sound:** the header sound button plays “The Codex Breathes”, an original gothic soundscape
+  synthesized live with WebAudio — nothing is downloaded and no audio files are shipped. It layers
+  a slow D-minor choir progression (saw pairs and a soft sub through a low-pass filter, with a
+  synthetic cathedral reverb), sparse inharmonic bell tones, low night wind with slow gusts, and
+  rustling-leaf bursts that come and go in irregular clusters. Sound is off by default and starts
+  only when the visitor presses the button. The on/off choice is kept in `sessionStorage`
+  (`lvly:soundscape`) for the tab, so when the next chapter opens the button stays lit and the
+  soundscape returns automatically if the browser allows it, otherwise on the visitor's first click
+  or key press. Turning sound off fades out and closes the audio context after a moment; switching
+  tabs suspends and resumes it. The mix is tuned by level and spectrum measurements and has not
+  been auditioned by ear — adjust `SOUND_LEVEL` and the per-layer gains in `assets/js/shell.js`
+  (`createAmbient`) to taste.
 - **Fullscreen:** uses the browser Fullscreen API on supporting browsers.
 - **Contact form:** validates fields, saves a session draft, and composes a `mailto:` message in the
   visitor's email app. Nothing is sent to or stored on a server; there is no third-party form service.

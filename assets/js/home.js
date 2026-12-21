@@ -16,6 +16,16 @@
   const compactMedia = window.matchMedia('(max-aspect-ratio: 1/1), (max-height: 560px)');
   const FRAME_COUNT = 24;
   const FRAME_INTERVAL = 125; // 8 fps — slow, breathing movement
+  const FRAME_WINDOW = 4; // decoded frames kept ready ahead of the one on screen
+  const FRAME_PARALLEL = 2; // simultaneous image requests while streaming frames
+
+  // Full-bleed desktop scenes use the 4K frames in Background/. The contained
+  // layout (portrait, tablet, or short window) never shows the artwork wider
+  // than 54rem, so it streams the 1920×1080 set in Background/compact/ —
+  // still sharp there, at roughly a third of the bytes.
+  function frameBase(compact) {
+    return compact ? 'Background/compact/frame_' : 'Background/frame_';
+  }
 
   const stage = $('.home-stage');
   const scene = $('#scene');
@@ -329,30 +339,77 @@
      ------------------------------------------------------------------------ */
 
   function createFramePlayer() {
-    const frames = Array.from(
-      { length: FRAME_COUNT },
-      (_, index) => `Background/frame_${String(index + 1).padStart(3, '0')}.jpg`
-    );
-    const cache = frames.map((src, index) => ({ src, loaded: index === 0, img: null }));
+    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
+    const saveData = Boolean(connection && (connection.saveData || /(^|-)2g$/.test(connection.effectiveType || '')));
+    let base = frameBase(compactMedia.matches);
+    const entries = [];
     let index = 0;
     let paused = false;
     let last = 0;
     let raf = 0;
     let started = false;
+    let preloadTimer = 0;
+    let loading = 0;
 
-    // Preload the remaining 23 frames quietly after the first paint.
-    window.setTimeout(() => {
-      cache.forEach((entry, i) => {
-        if (i === 0) return;
-        const img = new Image();
-        img.decoding = 'async';
-        img.onload = () => {
-          entry.loaded = true;
-          entry.img = img;
-        };
-        img.src = entry.src;
-      });
-    }, 120);
+    function srcFor(i) {
+      return `${base}${String(i + 1).padStart(3, '0')}.jpg`;
+    }
+
+    function resetCache() {
+      window.clearTimeout(preloadTimer);
+      loading = 0;
+      entries.length = 0;
+      for (let i = 0; i < FRAME_COUNT; i += 1) {
+        entries.push({ src: srcFor(i), state: i === 0 ? 'ready' : 'idle', img: null });
+      }
+      index = 0;
+      last = performance.now();
+    }
+
+    function release(entry) {
+      entry.state = 'idle';
+      entry.img = null;
+    }
+
+    function request(i) {
+      const entry = entries[i];
+      if (entry.state !== 'idle') return;
+      entry.state = 'loading';
+      loading += 1;
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        loading -= 1;
+        entry.state = 'ready';
+        entry.img = img;
+        pump();
+      };
+      img.onerror = () => {
+        loading -= 1;
+        entry.state = 'idle';
+        // Try again on a later lap rather than hammering a missing frame.
+        window.setTimeout(pump, 1500);
+      };
+      img.src = entry.src;
+    }
+
+    // Stream frames instead of downloading all 24 at once, and keep only a
+    // short runway of decoded frames around the one on screen so the 4K
+    // artwork never holds two dozen bitmaps in memory at the same time.
+    // Frames further back are dropped and re-read from the browser cache when
+    // the loop comes around again.
+    function pump() {
+      if (saveData || reduceMotion.matches) return;
+      const keep = FRAME_WINDOW + 1;
+      for (let i = 0; i < FRAME_COUNT; i += 1) {
+        const ahead = (i - index + FRAME_COUNT) % FRAME_COUNT;
+        if (entries[i].state === 'ready' && ahead > keep) release(entries[i]);
+      }
+      for (let step = 1; step <= FRAME_WINDOW && loading < FRAME_PARALLEL; step += 1) {
+        const i = (index + step) % FRAME_COUNT;
+        if (entries[i].state === 'idle') request(i);
+      }
+    }
 
     function tick(now) {
       raf = requestAnimationFrame(tick);
@@ -366,16 +423,35 @@
       last = now;
       for (let step = 1; step <= FRAME_COUNT; step += 1) {
         const next = (index + step) % FRAME_COUNT;
-        if (cache[next].loaded) {
-          index = next;
-          art.src = cache[index].src;
+        if (entries[next].state === 'ready') {
+          if (next !== index) {
+            index = next;
+            art.src = entries[index].src;
+          }
+          pump();
           break;
         }
       }
     }
 
+    resetCache();
     raf = requestAnimationFrame(tick);
+
     return {
+      /** Point the <img> at the right frame set straight away and queue the first few frames. */
+      prepare() {
+        if (art.getAttribute('src') !== entries[0].src) art.src = entries[0].src;
+        preloadTimer = window.setTimeout(pump, 140);
+      },
+      /** Swap between the 4K and compact frame sets when the layout mode changes (e.g. a tablet rotating). */
+      syncLayout() {
+        const nextBase = frameBase(compactMedia.matches);
+        if (nextBase === base) return;
+        base = nextBase;
+        resetCache();
+        art.src = entries[0].src;
+        preloadTimer = window.setTimeout(pump, 140);
+      },
       start() {
         started = true;
         last = performance.now();
@@ -384,9 +460,9 @@
         paused = value;
       },
       destroy() {
+        window.clearTimeout(preloadTimer);
         cancelAnimationFrame(raf);
-      },
-      frames
+      }
     };
   }
 
@@ -491,6 +567,7 @@
         if (compact !== state.lastCompact) {
           state.lastCompact = compact;
           deactivate();
+          if (player) player.syncLayout();
           return;
         }
         if (!state.activeId) return;
@@ -516,7 +593,9 @@
     player = createFramePlayer();
     if (reduceMotion.matches) {
       // Keep the first frame as a still artwork for reduced-motion visitors.
-      art.src = 'Background/frame_001.jpg';
+      art.src = `${frameBase(compactMedia.matches)}frame_001.jpg`;
+    } else {
+      player.prepare();
     }
     revealPage();
   }
