@@ -112,10 +112,10 @@
         title: 'Hackercup 2026 — Certificate of Participation',
         issuer: 'La Salle Computer Society · De La Salle University',
         date: 'July 2026',
-        categories: ['competition', 'cyber'],
+        categories: ['competition'],
         image: 'assets/img/certificates/hackercup-2026.jpg',
         link: SRC + 'SEM1COLON.pdf',
-        description: 'Certificate of Participation awarded to team SEM1COLON for active participation in Hackercup 2026, De La Salle University, July 28, 2026.'
+        description: 'Certificate of Participation awarded to team SEM1COLON for active participation in Hackercup 2026, a hackathon at De La Salle University, July 28, 2026.'
       },
       {
         id: 'psite-ircite-2026-short-animation',

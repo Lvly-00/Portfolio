@@ -143,7 +143,8 @@ The list holds **seventeen certificates**, newest first:
   (Champion with Team Cyveradians and participation), and the Trend Micro University CTF Preliminary
   Round. Every competition entry carries the single `competition` category, so they are gathered
   under one filter rather than split by event.
-- **Cybersecurity (13):** the topic tag shared across the above.
+- **Cybersecurity (12):** the topic tag shared across the above (Hackercup 2026 is a hackathon, so it
+  sits under Competitions & Awards only).
 
 Each entry points at a JPG in `assets/img/certificates/` made from the original upload; the
 originals (PDFs, PNGs, JPGs) stay in that folder and are linked from each card's **View credential**
