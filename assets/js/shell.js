@@ -587,6 +587,28 @@
           await player.cover(() => transitionSfx.play('close'));
         } catch (error) { /* navigate anyway */ }
       }
+      let url = null;
+      try {
+        url = new URL(destination, window.location.href);
+      } catch (error) { /* treated as a plain destination below */ }
+      if (isStagedFrame()) {
+        // Already inside the fullscreen host: page links load in this frame so
+        // the top document — and its fullscreen — stays alive. Anything that
+        // is not a page (a PDF, an outside link) hands back to the top window.
+        if (url && isPageUrl(destination)) {
+          window.location.href = destination;
+        } else {
+          window.top.location.href = destination;
+        }
+        return;
+      }
+      if (document.fullscreenElement && url && url.origin === window.location.origin) {
+        // Navigating this document would make the browser drop fullscreen, so
+        // keep it alive as a host and show the destination in a frame instead.
+        if (typeof LVLY.__silenceAmbient === 'function') LVLY.__silenceAmbient();
+        stage.show(destination);
+        return;
+      }
       window.location.href = destination;
     }
 
@@ -633,7 +655,9 @@
         event.preventDefault();
         return;
       }
-      if (reduceMotion.matches) return; // ordinary navigation for reduced motion
+      // Ordinary navigation for reduced motion, except while fullscreen is on:
+      // the stage is what keeps fullscreen alive, so still take over there.
+      if (reduceMotion.matches && !fullscreenElement()) return;
       event.preventDefault();
       leaveTo(link.href);
     });
@@ -1277,6 +1301,12 @@
     // the homepage. It is silent while the soundscape is off.
     LVLY.sparkle = (kind) => ambient.sparkle(kind === 'select' ? 'select' : 'hover');
 
+    // The fullscreen stage keeps this document alive underneath the frame;
+    // hand the soundscape over to the page that loads in the frame instead.
+    LVLY.__silenceAmbient = () => {
+      if (ambient.isPlaying()) ambient.stop();
+    };
+
     function paint(on) {
       buttons.forEach((button) => {
         button.setAttribute('aria-pressed', String(on));
@@ -1338,6 +1368,178 @@
   }
 
   /* ------------------------------------------------------------------------
+     Fullscreen stage
+     Moving to another page normally unloads the document, and browsers drop
+     element fullscreen whenever that happens. While fullscreen is on, the
+     shell therefore keeps the current document alive as a thin fullscreen
+     host and shows the next page in a same-origin iframe that covers it. The
+     iframe navigates like any page, so fullscreen is never interrupted; the
+     host mirrors the iframe's address and title into the tab history. Once
+     fullscreen is left, the frame stays as the page surface until the next
+     reload or top-level navigation, so the reader is never bounced back.
+     ------------------------------------------------------------------------ */
+
+  let stageParent = null;
+  try {
+    if (window.parent && window.parent !== window && window.parent.LVLY_STAGE) {
+      stageParent = window.parent.LVLY_STAGE;
+    }
+  } catch (error) {
+    // Embedded on another origin: not our stage.
+  }
+
+  function isStagedFrame() {
+    try {
+      return Boolean(stageParent && stageParent.isActive());
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // The fullscreen state that applies to this page, whether it is the top
+  // document or the staged frame living inside it.
+  function fullscreenElement() {
+    if (isStagedFrame()) {
+      try {
+        return window.top.document.fullscreenElement;
+      } catch (error) {
+        return null;
+      }
+    }
+    return document.fullscreenElement;
+  }
+
+  function isPageUrl(destination) {
+    try {
+      const url = new URL(destination, window.location.href);
+      return url.origin === window.location.origin && (/\.html?$/i.test(url.pathname) || /\/$/.test(url.pathname));
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // The host page sits invisible under the frame once it is staged: report
+  // the tab as hidden so its leaves, frames and soundscape rest, just as they
+  // would on a background tab.
+  function hibernateHost() {
+    try {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+    } catch (error) { /* keep running */ }
+    document.dispatchEvent(new Event('visibilitychange'));
+  }
+
+  const stage = {
+    frame: null,
+    isActive() {
+      return Boolean(this.frame && this.frame.isConnected);
+    },
+    // Show `destination` in a frame above this document (top window only).
+    show(destination) {
+      let frame = this.frame;
+      if (!frame || !frame.isConnected) {
+        frame = document.createElement('iframe');
+        frame.className = 'fullscreen-stage';
+        frame.title = 'Page';
+        frame.setAttribute('allowfullscreen', '');
+        frame.setAttribute('allow', 'fullscreen; autoplay; encrypted-media; picture-in-picture');
+        // No background: the host's closed veil (frame 24) shows through
+        // until the frame's own first paint, which is the same closed ring.
+        frame.style.cssText = [
+          'position:fixed', 'inset:0', 'width:100vw', 'height:100vh', 'height:100dvh',
+          'border:0', 'display:block', 'z-index:2147483600', 'color-scheme:dark'
+        ].join(';');
+        frame.addEventListener('load', () => this.sync());
+        document.documentElement.classList.add('is-stage-host');
+        document.documentElement.style.overflow = 'hidden';
+        document.body.appendChild(frame);
+        this.frame = frame;
+        hibernateHost();
+      }
+      // Keep the page we came from in history; this entry stands for the
+      // page that opens in the frame.
+      try {
+        history.pushState({ lvlyStage: true }, '', destination);
+      } catch (error) {
+        // History is unavailable (some file: or sandboxed contexts): still stage.
+      }
+      frame.src = destination;
+    },
+    // For back/forward onto an entry that predates the stage: put its page in
+    // the frame without adding a history entry of its own.
+    open(target) {
+      const frame = this.frame;
+      if (!frame) return;
+      let current = '';
+      try {
+        const loc = frame.contentWindow.location;
+        current = loc.pathname + loc.search + loc.hash;
+      } catch (error) { /* frame not readable yet */ }
+      if (current === target) return;
+      try {
+        frame.contentWindow.location.replace(target);
+      } catch (error) {
+        frame.src = target;
+      }
+    },
+    // Keep tab title and address in step with whatever the frame is showing.
+    sync() {
+      const frame = this.frame;
+      if (!frame) return;
+      let loc = null;
+      let title = '';
+      try {
+        loc = frame.contentWindow.location;
+        title = frame.contentDocument.title || '';
+      } catch (error) { /* not readable yet */ }
+      if (!loc || loc.href === 'about:blank') return;
+      if (title) {
+        document.title = title;
+        frame.title = title;
+      }
+      try {
+        history.replaceState(history.state, '', loc.pathname + loc.search + loc.hash);
+      } catch (error) { /* keep the address we pushed */ }
+      try {
+        frame.contentWindow.focus();
+      } catch (error) { /* focus is best-effort */ }
+    },
+    // Called by the header button inside the staged frame; the click itself
+    // grants this document the activation fullscreen needs.
+    enter() {
+      if (document.fullscreenElement || !document.documentElement.requestFullscreen) return Promise.resolve();
+      return document.documentElement.requestFullscreen().catch(() => {});
+    },
+    exit() {
+      if (!document.fullscreenElement) return Promise.resolve();
+      return document.exitFullscreen().catch(() => {});
+    }
+  };
+  window.LVLY_STAGE = stage;
+
+  if (stageParent) {
+    // In-page address updates (the résumé/CV tabs, print view) change this
+    // frame's URL without a load, so pass them to the host's mirror as well.
+    ['pushState', 'replaceState'].forEach((name) => {
+      const original = history[name];
+      if (typeof original !== 'function') return;
+      history[name] = function () {
+        const result = original.apply(this, arguments);
+        try {
+          stageParent.sync();
+        } catch (error) { /* the frame's own history still worked */ }
+        return result;
+      };
+    });
+  }
+
+  window.addEventListener('popstate', () => {
+    if (!stage.isActive()) return;
+    if (history.state && history.state.lvlyStage) return; // the frame came back with its entry
+    stage.open(window.location.pathname + window.location.search + window.location.hash);
+  });
+
+  /* ------------------------------------------------------------------------
      Fullscreen
      ------------------------------------------------------------------------ */
 
@@ -1346,7 +1548,7 @@
     if (!buttons.length) return;
 
     function paint() {
-      const active = Boolean(document.fullscreenElement);
+      const active = Boolean(fullscreenElement());
       buttons.forEach((button) => {
         button.setAttribute('aria-pressed', String(active));
         button.setAttribute('aria-label', active ? 'Exit fullscreen' : 'Enter fullscreen');
@@ -1359,8 +1561,12 @@
     buttons.forEach((button) => {
       button.addEventListener('click', async () => {
         try {
-          if (document.fullscreenElement) {
-            await document.exitFullscreen();
+          const staged = isStagedFrame();
+          if (fullscreenElement()) {
+            if (staged) await stageParent.exit();
+            else await document.exitFullscreen();
+          } else if (staged) {
+            await stageParent.enter();
           } else if (document.documentElement.requestFullscreen) {
             await document.documentElement.requestFullscreen();
           }
@@ -1371,6 +1577,12 @@
       });
     });
     document.addEventListener('fullscreenchange', paint);
+    if (isStagedFrame()) {
+      // While staged, the fullscreen element belongs to the top document.
+      try {
+        window.top.document.addEventListener('fullscreenchange', paint);
+      } catch (error) { /* ignore */ }
+    }
     paint();
   }
 
@@ -1503,7 +1715,7 @@
   LVLY.closeMenu = closeMenu;
   LVLY.renderReveals = initReveals;
   LVLY.navigateTo = (href) => {
-    if (reduceMotion.matches || typeof LVLY.__leaveTo !== 'function') {
+    if (typeof LVLY.__leaveTo !== 'function' || (reduceMotion.matches && !fullscreenElement())) {
       window.location.href = href;
       return;
     }
