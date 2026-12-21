@@ -50,7 +50,10 @@ assets/
     transition/         24-frame thorn-ring sequence played as the page-change transition
                         (and as the homepage opening), with a synthesized sound effect
     certificates/       Certificate images (JPG) and original PDFs shown on The Certificates (see below)
-  js/                   data.js, certificates.js, shell.js, home.js, pages.js
+    falling/            leaves-atlas.png — bone-toned leaf and blossom sprites for the falling effect
+    Monochrome Falling Leaves and Blossoms.png
+                        Source sprite sheet (10 blossoms, 50 leaves) the atlas is cut from
+  js/                   data.js, certificates.js, shell.js, home.js, pages.js, falling.js
   vendor/gsap.min.js    GSAP 3.12.5 (self-hosted)
   Resume.pdf            Uploaded résumé (PDF, 1 page) for download
   CV.pdf                Uploaded curriculum vitae (PDF, 3 pages) for download
@@ -185,6 +188,32 @@ If the résumé or CV changes, update the matching sheet in `resume.html`, the S
 in `contracts.html`, and `site.email` in `assets/js/data.js` together. The per-document download
 paths live in `PAPER_DOCS` in `assets/js/pages.js`.
 
+## Falling leaves & blossoms
+
+Every page carries a quiet drift of pale monochrome leaves and blossoms. The sprites are cut from
+the uploaded sheet `assets/img/Monochrome Falling Leaves and Blossoms.png` — a 1536 × 1024 sheet of
+10 blossoms and 50 leaves on transparency — and packed into `assets/img/falling/leaves-atlas.png`.
+The ink in the source is dark (it would vanish on the near-black pages), so each sprite is toned
+toward bone/silver by distance from black (`238 − luminance × 0.92`, with a faint warm tint and the
+original alpha kept), then scaled to at most 120 px (leaf) or 132 px (blossom) and shelf-packed.
+The resulting atlas is 1024 × 580 (about 0.9 MB); its 60 sprite rects are embedded in
+`assets/js/falling.js` as `LEAVES` and `BLOSSOMS`.
+
+- `assets/js/falling.js` is a small self-contained script included on all eight pages after the
+  page's own scripts. It injects a fixed, `aria-hidden`, `pointer-events: none` canvas
+  (`#fallingLeaves`, `z-index: 450` — above page content, below the header, chapter menu,
+  lightbox, grain and page veil) and waits until the page has finished loading before fetching the
+  atlas, then fades in over about two seconds.
+- Each particle tumbles, sways on a shared slow wind, and foreshortens as it turns; when it leaves
+  the bottom it re-enters at the top with a new sprite. The count scales with viewport area —
+  about 18 on a 1440 × 1000 desktop and 8 on a phone — with roughly a quarter of them blossoms,
+  and the canvas resolution is capped at 2× DPR. Tune count, speeds, sizes and alphas in
+  `assets/js/falling.js` (`countFor` and `spawn`).
+- The effect pauses and clears while the tab is hidden, stays off under
+  `prefers-reduced-motion: reduce` (and stops/starts if that preference changes), and is hidden
+  in print. If the atlas is ever regenerated, update `ATLAS_W`, `ATLAS_H`, `LEAVES` and `BLOSSOMS`
+  in `assets/js/falling.js` to match.
+
 ## Behaviour notes
 
 - **Navigation:** GSAP-driven page transitions where available, with a CSS fallback; the full-screen
@@ -212,8 +241,8 @@ paths live in `PAPER_DOCS` in `assets/js/pages.js`.
 - **Fullscreen:** uses the browser Fullscreen API on supporting browsers.
 - **Contact form:** validates fields, saves a session draft, and composes a `mailto:` message in the
   visitor's email app. Nothing is sent to or stored on a server; there is no third-party form service.
-- **Reduced motion:** ambient animation, frame looping, cursor effects, and reveal transitions are
-  toned down or disabled under `prefers-reduced-motion`.
+- **Reduced motion:** ambient animation, frame looping, cursor effects, the falling leaves &
+  blossoms, and reveal transitions are toned down or disabled under `prefers-reduced-motion`.
 
 ## Known placeholders / items to confirm
 
