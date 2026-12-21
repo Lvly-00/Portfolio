@@ -1,16 +1,12 @@
 # Certificates
 
-Put scans of your certificates in this folder (JPG, PNG, or WebP — landscape A4 works best).
+This folder holds the certificates shown on `certificates.html`.
 
-Then open `assets/js/certificates.js`, find the matching entry, and set its `image` field to the
-file name:
+- The **JPG** files are the card and lightbox images (rendered at 1600 px wide from the original
+  PDFs). Their file names match the `image` field of each entry in `assets/js/certificates.js`.
+- The **PDF** files are the originals; each entry's `link` opens its PDF, or the issuer's
+  verification page where one exists (APISEC/Credly, Coursera).
 
-```js
-image: 'assets/img/certificates/api-security-fundamentals-25.jpg',
-```
-
-To add a brand-new certificate, copy an entry in `assets/js/certificates.js` and follow the
-comment at the top of that file. If you leave `image` empty, the page shows an engraved seal
-placeholder instead, so nothing looks broken before the scan is ready.
-
-You can delete this note once your files are here; it is not linked from the site.
+To add a new certificate: save its picture here (JPG, PNG, or WebP, landscape works best), copy
+an entry in `assets/js/certificates.js`, and point `image` at the new file. The steps are repeated
+at the top of that file.

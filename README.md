@@ -49,7 +49,7 @@ assets/
     artwork-compact/    Generated 1920×1080 frame copies for the contained portrait/short layout
     transition/         24-frame thorn-ring sequence played as the page-change transition
                         (and as the homepage opening), with a synthesized sound effect
-    certificates/       Scans of certificates shown on The Certificates (see below)
+    certificates/       Certificate images (JPG) and original PDFs shown on The Certificates (see below)
   js/                   data.js, certificates.js, shell.js, home.js, pages.js
   vendor/gsap.min.js    GSAP 3.12.5 (self-hosted)
   Resume.pdf            Uploaded résumé (PDF, 1 page) for download
@@ -130,22 +130,23 @@ Everything on it comes from the list in `assets/js/certificates.js`, which is re
 by `initCertificates()` in `assets/js/pages.js` before the shared filters and lightbox attach. The
 filter buttons and counts are generated from the categories in use, so no HTML edits are needed.
 
-The list starts with the eight entries from the **Seminars & Certifications** section of the CV
-(`assets/CV.pdf`). Until a scan is added, each entry shows an engraved seal plate with its number,
-title, and issuer.
+The list holds **eleven certificates**, newest first: the eight from the **Seminars &
+Certifications** section of the CV (three APISEC University courses, Cisco Networking Academy,
+Coursera, the LVCC Cybersecurity Awareness Seminar and Webinar, and PICCon 2026) plus three
+competition credentials (SEEN 2026: Cyber Rumble — 1st Runner Up, Hackercup 2026, and the Trend
+Micro University CTF Preliminary Round).
 
-To turn an entry into a real certificate:
+Each entry points at a JPG in `assets/img/certificates/` rendered from the original PDF; the PDFs
+themselves stay in that folder and are linked from each card's **View credential** link (APISEC
+badges and the Coursera certificate link to their verification pages instead). Cards show the image
+in its own proportions inside a dark mat; clicking one opens it in the lightbox. If an image is
+missing or fails to load, the card quietly falls back to an engraved seal plate.
 
-1. Save the scan in `assets/img/certificates/` (JPG, PNG, or WebP; landscape A4 works best).
-2. Open `assets/js/certificates.js` and set the entry's `image` field, e.g.
-   `image: 'assets/img/certificates/cisco-cybersecurity-defense-analyst.jpg'`.
-3. Reload the page. The card now shows the scan and opens it in the lightbox on click.
-   If a file is missing or fails to load, the card quietly falls back to the seal plate.
-
-To add another certificate, copy an entry, give it a unique `id`, and fill in `title`, `issuer`,
-`date`, `categories`, `image`, and optionally `link` (a credential URL or PDF). The comment at the
-top of `assets/js/certificates.js` repeats these steps. New categories can be added to the
-`categories` map in the same file.
+To add another certificate, put its image (and optionally its PDF) in `assets/img/certificates/`,
+copy an entry in `assets/js/certificates.js`, and give it a unique `id` plus `title`, `issuer`,
+`date`, `categories`, `image`, `link`, and `description`. The comment at the top of that file
+repeats these steps and the `categories` map lists the available filter keys (`cert`, `seminar`,
+`ctf`, `award`, `cyber`).
 
 ## Résumé / CV
 
@@ -203,9 +204,6 @@ paths live in `PAPER_DOCS` in `assets/js/pages.js`.
 - Contact email (`lovelypintes@gmail.com`) and phone (`0992 955 9256`) come from the uploaded résumé.
   The LinkedIn URL is not yet listed.
 - Concept plates stand in for real screenshots, photos, and renders.
-- The eight seed entries on The Certificates list the seminars and certifications from the CV but
-  have no scans yet, so they show engraved seal plates until `image` is filled in
-  `assets/js/certificates.js`.
 - The **Ride Companion** case study is written as an in-progress personal concept; repository, demo,
   and final details are marked “available on request”.
 - GMSAMS and Sleepywears.ph live deployments were offline at the time of writing, so only source

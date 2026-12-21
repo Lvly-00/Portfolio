@@ -1815,7 +1815,9 @@
 
 .cert-card__frame {
   position: relative;
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   aspect-ratio: 16 / 11;
   margin: 0;
@@ -1833,12 +1835,16 @@ button.cert-card__frame {
   cursor: zoom-in;
 }
 
+/* The image keeps its own proportions and the border hugs it, so landscape
+   and squarer certificates both sit like matted plates inside the frame. */
 .cert-card__frame img {
   display: block;
-  width: 100%;
-  height: 100%;
-  border: 1px solid rgba(201, 195, 184, 0.18);
-  object-fit: contain;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border: 1px solid rgba(201, 195, 184, 0.2);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05), 0 1.1rem 2.4rem rgba(0, 0, 0, 0.55);
   filter: saturate(0.94) contrast(1.02);
   transition: transform 0.9s var(--ease-out), filter 0.5s ease;
 }
