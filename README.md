@@ -9,7 +9,7 @@ step, no bundler, no external CDNs.
 
 | Hand (artwork position) | Chapter | Page |
 | --- | --- | --- |
-| Top-left | I · The Archive | `archive.html` (+ `resume.html`, `assets/CV.pdf`) |
+| Top-left | I · The Archive | `archive.html` (+ `resume.html`, `assets/Resume.pdf`) |
 | Top-right | II · The Projects | `projects.html` |
 | Mid-right | III · The Cyber Sanctum | `sanctum.html` |
 | Mid-left | IV · The Laboratory | `laboratory.html` |
@@ -49,7 +49,7 @@ assets/
                         1920×1080 frame copies for the contained portrait/short layout)
   js/                   data.js, shell.js, home.js, pages.js
   vendor/gsap.min.js    GSAP 3.12.5 (self-hosted)
-  CV.pdf                Uploaded CV (PDF, 3 pages) for download
+  Resume.pdf            Uploaded résumé (PDF, 1 page) for download
 scripts/
   generate-art.mjs      Regenerates every SVG concept plate (no dependencies)
 ```
@@ -58,8 +58,8 @@ scripts/
 
 Open `assets/js/data.js` — it is the single source of truth for chapters, hand geometry, and links:
 
-- **`site.email`** — currently the placeholder `hello@lvly.dev`. Replace it with the real inbox; it
-  hydrates the contact section, the footer, the `mailto:` links, the contact form, and the résumé.
+- **`site.email`** - `lovelypintes@gmail.com`, taken from the uploaded résumé. It hydrates the contact
+  section, the footer, the `mailto:` links, the contact form, and the résumé.
 - **`site.linkedin`** — currently empty. The LinkedIn card on The Contracts stays in a “coming soon”
   state until a URL is added here.
 - **`site.github`, `site.facebook`, `site.instagram`, `site.resumeText`** — already filled with real
@@ -121,12 +121,17 @@ generator and rerun it.
 
 ## Résumé / CV
 
-- `resume.html` — on-screen dossier with a **Print / Save as PDF** button (print styles hide the site
+- `resume.html` - on-screen dossier with a **Print / Save as PDF** button (print styles hide the site
   chrome and output a clean A4 sheet). `resume.html?print=1` opens the print dialog automatically.
-- `assets/CV.pdf` - the uploaded CV PDF served by the download buttons on The Archive, The Contracts,
-  the résumé page, and the footer link. To replace it, overwrite `assets/CV.pdf` with the new file.
+  Its content mirrors the uploaded `assets/Resume.pdf`: contact details from the résumé header,
+  Education, Awards & Achievements, Experience, and Skills.
+- `assets/Resume.pdf` - the uploaded résumé PDF (1 page) served by the download buttons on The
+  Archive, The Contracts, the résumé page, and the footer link. To replace it, overwrite
+  `assets/Resume.pdf` with the new file.
 
-Both should be reviewed for accuracy before sharing; nothing in them is auto-generated from the site.
+If the résumé changes, update `resume.html`, the STATIC email fallbacks in `contracts.html`, and
+`site.email` in `assets/js/data.js` together. (`assets/CV.pdf` is the longer 3-page CV; it is no
+longer linked from the site.)
 
 ## Behaviour notes
 
@@ -158,12 +163,13 @@ Both should be reviewed for accuracy before sharing; nothing in them is auto-gen
 
 ## Known placeholders / items to confirm
 
-- Email `hello@lvly.dev` is a placeholder; LinkedIn URL and formal certifications are not yet listed.
+- Contact email (`lovelypintes@gmail.com`) and phone (`0992 955 9256`) come from the uploaded résumé.
+  The LinkedIn URL is not yet listed.
 - Concept plates stand in for real screenshots, photos, and renders.
 - The **Ride Companion** case study is written as an in-progress personal concept; repository, demo,
   and final details are marked “available on request”.
 - GMSAMS and Sleepywears.ph live deployments were offline at the time of writing, so only source
   links are shown.
-- Résumé details (institution, dates, exact job titles) are kept general where they were not
-  confirmed - review `resume.html` and `assets/CV.pdf` before publishing. `assets/CV.pdf` is the
-  uploaded CV; the on-screen `resume.html` sheet is separate and should be reviewed against it.
+- `resume.html` now mirrors the uploaded `assets/Resume.pdf` (La Verdad Christian College, BSIS 4th
+  Year, awards, experience, skills, and contact details). If you edit the PDF, update the page to
+  match. The GitHub link in the résumé header is from the site profiles, not the PDF.

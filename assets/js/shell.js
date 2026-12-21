@@ -136,7 +136,7 @@
             <nav class="site-footer__nav" aria-label="Footer" data-reveal style="--reveal-delay:100ms">
               <a href="index.html">Entrance</a>
               ${data.chapters.map((chapter) => `<a href="${chapter.href}">${chapter.title.replace(/^The /, '')}</a>`).join('')}
-              <a href="assets/CV.pdf" download>CV · PDF</a>
+              <a href="assets/Resume.pdf" download>Résumé · PDF</a>
             </nav>
           </div>
           <div class="site-footer__bottom">

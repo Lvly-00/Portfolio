@@ -2831,6 +2831,21 @@ a.channel-card:hover {
   font-style: italic;
 }
 
+.resume-entry__sub strong {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-style: normal;
+  letter-spacing: 0.02em;
+}
+
+.resume-entry__sub ~ .resume-entry__sub {
+  margin-top: 0.75rem;
+}
+
+.resume-entry__sub + ul {
+  margin-top: 0.2rem;
+}
+
 .resume-entry ul {
   margin-top: 0.3rem;
   padding-left: 1rem;
@@ -2880,6 +2895,7 @@ a.channel-card:hover {
     margin: 12mm;
   }
 
+  html,
   body {
     background: #fff !important;
     color: #111 !important;
@@ -2926,7 +2942,21 @@ a.channel-card:hover {
 
   .resume-entry {
     margin-top: 5pt;
+    break-inside: auto;
+  }
+
+  .resume-entry__head,
+  .resume-entry__sub {
+    break-after: avoid;
     break-inside: avoid;
+  }
+
+  .resume-entry li {
+    break-inside: avoid;
+  }
+
+  .resume-sheet h2 {
+    break-after: avoid;
   }
 
   .resume-entry h3 {

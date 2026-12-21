@@ -90,13 +90,13 @@
     role: 'Digital Creator / Developer',
     location: 'Philippines',
     philosophy: 'Effort never betrays you.',
-    email: 'hello@lvly.dev', // replace with the real inbox before publishing
+    email: 'lovelypintes@gmail.com',
     github: 'https://github.com/Lvly-00',
     githubHandle: '@Lvly-00',
     linkedin: '', // add the real LinkedIn URL when ready
     facebook: 'https://www.facebook.com/lovely.pintes.2024',
     instagram: 'https://www.instagram.com/_lv_ly/',
-    resumeText: 'assets/CV.pdf',
+    resumeText: 'assets/Resume.pdf',
     framework: '24 frames · 736 × 414 · original grayscale artwork'
   };
 
