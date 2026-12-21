@@ -132,7 +132,7 @@
       <footer class="site-footer">
         <div class="container">
           <div class="site-footer__top">
-            <h2 class="site-footer__title" data-reveal>Every path begins with a <em>single step.</em></h2>
+            <h2 class="site-footer__title" data-reveal>Every journey has its final day. <em>Don't rush.</em></h2>
             <nav class="site-footer__nav" aria-label="Footer" data-reveal style="--reveal-delay:100ms">
               <a href="index.html">Entrance</a>
               ${data.chapters.map((chapter) => `<a href="${chapter.href}">${chapter.title.replace(/^The /, '')}</a>`).join('')}
@@ -141,7 +141,6 @@
           </div>
           <div class="site-footer__bottom">
             <span>© <span data-year></span> lvlypintes · Codex Noctis</span>
-            <span>Effort never betrays you.</span>
           </div>
         </div>
       </footer>`;

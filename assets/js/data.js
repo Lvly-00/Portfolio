@@ -22,10 +22,10 @@
       id: 'projects',
       roman: 'II',
       folio: 'Folio 02',
-      title: 'The Projects',
-      short: 'Development',
+      title: 'The Websites',
+      short: 'Websites',
       tagline: 'Work summoned into the world.',
-      description: 'Software built with care — Project AERIS, Ride Companion, and the Uniform Detection System.',
+      description: 'Websites and software built with care — Project AERIS, Ride Companion, the Uniform Detection System, LOELSKIEE Photography, Sleepywears.ph, and Hi, Baby!.',
       href: 'projects.html'
     },
     {
@@ -52,10 +52,10 @@
       id: 'artifacts',
       roman: 'V',
       folio: 'Folio 05',
-      title: 'The Artifacts',
-      short: 'Creative Works',
-      tagline: 'Relics of imagination.',
-      description: '3D models, Blender scenes, photography, motion, and visual experiments.',
+      title: 'The Reel',
+      short: 'Video, Motion & 3D',
+      tagline: 'Frames set in motion.',
+      description: 'Video edits, motion graphics, short films, 2D animation, and 3D work.',
       href: 'artifacts.html'
     },
     {
@@ -93,7 +93,7 @@
     email: 'lovelypintes@gmail.com',
     github: 'https://github.com/Lvly-00',
     githubHandle: '@Lvly-00',
-    linkedin: '', // add the real LinkedIn URL when ready
+    linkedin: 'https://www.linkedin.com/in/lovely-pintes-3b40962bb/',
     facebook: 'https://www.facebook.com/lovely.pintes.2024',
     instagram: 'https://www.instagram.com/_lv_ly/',
     resumeText: 'assets/Resume.pdf',

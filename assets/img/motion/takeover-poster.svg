@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Takeover: a gothic title card for the micro short film, with the title in bone serif capitals over a dark crimson field">
+  <defs>
+    <radialGradient id="tk-bg" cx="50%" cy="46%" r="78%">
+      <stop offset="0" stop-color="#2c0e13"/>
+      <stop offset="0.52" stop-color="#12080b"/>
+      <stop offset="1" stop-color="#050506"/>
+    </radialGradient>
+    <linearGradient id="tk-rule" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9c2e37" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#9c2e37" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#9c2e37" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="tk-scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1.4" fill="#000000" fill-opacity="0.26"/>
+    </pattern>
+    <radialGradient id="tk-ring" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#9c2e37" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#9c2e37" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#tk-bg)"/>
+  <rect width="1600" height="900" fill="url(#tk-scan)"/>
+
+  <!-- Sigil rings behind the title -->
+  <circle cx="800" cy="452" r="330" fill="none" stroke="#a5977d" stroke-opacity="0.10" stroke-width="1.5"/>
+  <circle cx="800" cy="452" r="304" fill="none" stroke="#a5977d" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="3 10"/>
+  <circle cx="800" cy="452" r="212" fill="url(#tk-ring)"/>
+
+  <!-- Glitch slivers -->
+  <rect x="118" y="404" width="152" height="5" fill="url(#tk-rule)" opacity="0.85"/>
+  <rect x="1330" y="500" width="152" height="5" fill="url(#tk-rule)" opacity="0.85"/>
+  <rect x="70" y="636" width="64" height="3" fill="#9c2e37" opacity="0.5"/>
+  <rect x="1466" y="296" width="64" height="3" fill="#9c2e37" opacity="0.5"/>
+
+  <!-- Dashed inner frame -->
+  <rect x="24" y="92" width="1552" height="716" fill="none" stroke="#a5977d" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="2 10"/>
+
+  <!-- Letterbox bars -->
+  <rect x="0" y="0" width="1600" height="76" fill="#040405"/>
+  <rect x="0" y="824" width="1600" height="76" fill="#040405"/>
+  <path d="M0 76.5 H1600" stroke="#a5977d" stroke-opacity="0.35" stroke-width="1"/>
+  <path d="M0 823.5 H1600" stroke="#a5977d" stroke-opacity="0.35" stroke-width="1"/>
+
+  <!-- Top bar meta -->
+  <text x="56" y="46" font-family="'Courier New', Consolas, monospace" font-size="15" letter-spacing="5" fill="#c9c3b8" fill-opacity="0.72">LVCC AIM · LA VERDAD CHRISTIAN COLLEGE, APALIT</text>
+  <text x="1544" y="46" text-anchor="end" font-family="'Courier New', Consolas, monospace" font-size="15" letter-spacing="5" fill="#c9c3b8" fill-opacity="0.72">MICRO SHORT FILM</text>
+
+  <!-- Eyebrow -->
+  <text x="800" y="306" text-anchor="middle" font-family="'Courier New', Consolas, monospace" font-size="20" letter-spacing="12" fill="#a5977d">LVCC AIM PRESENTS</text>
+  <path d="M800 330 l7 7 -7 7 -7 -7z" fill="none" stroke="#9c2e37" stroke-width="1.5"/>
+
+  <!-- Title -->
+  <text x="808" y="518" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="170" font-weight="700" letter-spacing="16" fill="#9c2e37" fill-opacity="0.55">TAKEOVER</text>
+  <text x="800" y="510" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="170" font-weight="700" letter-spacing="16" fill="#ece6da">TAKEOVER</text>
+
+  <!-- Rule -->
+  <path d="M560 566 H782" stroke="#a5977d" stroke-opacity="0.7" stroke-width="1.5"/>
+  <path d="M818 566 H1040" stroke="#a5977d" stroke-opacity="0.7" stroke-width="1.5"/>
+  <path d="M800 558 l8 8 -8 8 -8 -8z" fill="#9c2e37"/>
+
+  <!-- Credits -->
+  <text x="800" y="620" text-anchor="middle" font-family="'Courier New', Consolas, monospace" font-size="21" letter-spacing="4" fill="#c9c3b8">DIRECTED BY FRANCOIS DUNGCA · PRODUCED BY LOVELY PINTES</text>
+  <text x="800" y="660" text-anchor="middle" font-family="'Courier New', Consolas, monospace" font-size="17" letter-spacing="5" fill="#a5977d">SCRIPT WRITER / VIDEO EDITOR — FRANCOIS DUNGCA AND LOVELY PINTES</text>
+  <text x="800" y="722" text-anchor="middle" font-family="'Courier New', Consolas, monospace" font-size="14" letter-spacing="6" fill="#777269">ASSOCIATION OF ICT MAJORS · LA VERDAD CHRISTIAN COLLEGE, APALIT</text>
+
+  <!-- Bottom bar meta -->
+  <text x="56" y="870" font-family="'Courier New', Consolas, monospace" font-size="15" letter-spacing="5" fill="#c9c3b8" fill-opacity="0.72">TAKEOVER — A MICRO SHORT FILM</text>
+  <text x="1544" y="870" text-anchor="end" font-family="'Courier New', Consolas, monospace" font-size="15" letter-spacing="5" fill="#c9c3b8" fill-opacity="0.72">WATCH ON FACEBOOK</text>
+</svg>

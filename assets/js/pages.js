@@ -237,7 +237,7 @@
     box.id = 'lightbox';
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
-    box.setAttribute('aria-label', 'Plate preview');
+    box.setAttribute('aria-label', 'Preview');
     box.setAttribute('aria-hidden', 'true');
     const icon = (name) => (LVLY.icon ? LVLY.icon(name) : '');
     box.innerHTML = `
@@ -247,6 +247,9 @@
         </button>
         <div class="lightbox__stage" data-lightbox-backdrop>
           <img class="lightbox__image" data-lightbox-image alt="" decoding="async">
+          <div class="lightbox__player" data-lightbox-player hidden>
+            <iframe data-lightbox-iframe title="" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+          </div>
         </div>
         <div class="lightbox__meta">
           <div>
@@ -264,6 +267,8 @@
     document.body.appendChild(box);
 
     const image = $('[data-lightbox-image]', box);
+    const player = $('[data-lightbox-player]', box);
+    const iframe = $('[data-lightbox-iframe]', box);
     const category = $('[data-lightbox-category]', box);
     const title = $('[data-lightbox-title]', box);
     const desc = $('[data-lightbox-desc]', box);
@@ -285,19 +290,40 @@
       const img = $('img', el);
       return {
         src: el.dataset.full || (img && img.getAttribute('src')) || el.getAttribute('href') || '',
+        video: el.dataset.video || '',
         alt: (img && img.getAttribute('alt')) || el.dataset.title || '',
-        title: el.dataset.title || (img && img.getAttribute('alt')) || 'Untitled plate',
+        title: el.dataset.title || (img && img.getAttribute('alt')) || 'Untitled',
         category: el.dataset.category || '',
         desc: el.dataset.desc || ''
       };
     };
 
+    function stopVideo() {
+      player.hidden = true;
+      if (iframe.hasAttribute('src')) iframe.removeAttribute('src');
+    }
+
     function paint() {
       const item = visible[index];
       if (!item) return;
       const info = payload(item);
-      image.src = info.src;
-      image.alt = info.alt;
+      if (info.video) {
+        // Video entries play inside an iframe (Google Drive /preview); the
+        // image is hidden so the player can fill the stage.
+        image.hidden = true;
+        image.removeAttribute('src');
+        image.alt = '';
+        player.hidden = false;
+        if (iframe.getAttribute('src') !== info.video) iframe.src = info.video;
+        iframe.title = `${info.title} — video player`;
+        box.setAttribute('aria-label', 'Video player');
+      } else {
+        stopVideo();
+        image.hidden = false;
+        image.src = info.src;
+        image.alt = info.alt;
+        box.setAttribute('aria-label', 'Plate preview');
+      }
       category.textContent = info.category;
       title.textContent = info.title;
       desc.textContent = info.desc;
@@ -343,6 +369,7 @@
     function close() {
       if (!open) return;
       open = false;
+      stopVideo();
       box.classList.remove('is-open');
       box.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = previousOverflow;
@@ -376,8 +403,8 @@
       else if (event.target.closest('[data-lightbox-prev]')) step(-1);
       else if (event.target.closest('[data-lightbox-next]')) step(1);
       else if (event.target.closest('[data-lightbox-backdrop]')) {
-        // Clicking the dark stage around the plate closes it; clicking the plate itself does not.
-        if (event.target.tagName !== 'IMG') close();
+        // Clicking the dark stage around the plate or player closes it; clicking the piece itself does not.
+        if (event.target.tagName !== 'IMG' && !event.target.closest('[data-lightbox-player]')) close();
       }
     });
 
@@ -401,135 +428,15 @@
   }
 
   /* ------------------------------------------------------------------------
-     Contact form — composes a mailto: message, with validation & draft saving
+     Copy-email controls — the "copy" button beside the direct address
      ------------------------------------------------------------------------ */
 
-  function initContact() {
-    const form = $('#contactForm');
-    if (!form) return;
-    const status = $('[data-form-status]', form);
+  function initCopyEmail() {
     const email = site.email || '';
-    const draftKey = 'lvly-contact-draft';
-    const fields = {
-      name: $('#cf-name'),
-      email: $('#cf-email'),
-      type: $('#cf-type'),
-      message: $('#cf-message'),
-      website: $('#cf-website')
-    };
-    const fieldWrap = (input) => input && input.closest('.form-field');
-    const errorSlot = (input) => {
-      const wrap = fieldWrap(input);
-      return wrap ? $('.form-field__error', wrap) : null;
-    };
-
-    function setError(input, message) {
-      const wrap = fieldWrap(input);
-      const slot = errorSlot(input);
-      if (!wrap || !slot) return;
-      wrap.classList.toggle('is-invalid', Boolean(message));
-      input.setAttribute('aria-invalid', message ? 'true' : 'false');
-      slot.textContent = message || '';
-      if (message) input.setAttribute('aria-describedby', slot.id);
-      else input.removeAttribute('aria-describedby');
-    }
-
-    const validators = {
-      name: (value) => (value.trim().length >= 2 ? '' : 'Please share your name (at least 2 characters).'),
-      email: (value) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim()) ? '' : 'Please enter a valid email address.'),
-      type: (value) => (value ? '' : 'Please choose the kind of project.'),
-      message: (value) => (value.trim().length >= 10 ? '' : 'Tell me a little more — at least 10 characters.')
-    };
-
-    function saveDraft() {
-      try {
-        sessionStorage.setItem(draftKey, JSON.stringify({
-          name: fields.name.value,
-          email: fields.email.value,
-          type: fields.type.value,
-          message: fields.message.value
-        }));
-      } catch (error) { /* storage can be unavailable in private modes */ }
-    }
-
-    function restoreDraft() {
-      try {
-        const raw = sessionStorage.getItem(draftKey);
-        if (!raw) return;
-        const draft = JSON.parse(raw);
-        if (draft.name) fields.name.value = draft.name;
-        if (draft.email) fields.email.value = draft.email;
-        if (draft.type) fields.type.value = draft.type;
-        if (draft.message) fields.message.value = draft.message;
-      } catch (error) { /* ignore malformed drafts */ }
-    }
-
-    Object.values(fields).forEach((input) => {
-      if (!input || input === fields.website) return;
-      input.addEventListener('input', () => setError(input, ''));
-      input.addEventListener('change', () => setError(input, ''));
-      input.addEventListener('input', saveDraft);
-    });
-
-    restoreDraft();
-
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      if (status) {
-        status.textContent = '';
-        status.removeAttribute('data-state');
-      }
-
-      // Honeypot: quietly stop bots without telling them why.
-      if (fields.website && fields.website.value.trim()) return;
-
-      let firstInvalid = null;
-      Object.keys(validators).forEach((key) => {
-        const input = fields[key];
-        const message = validators[key](input.value);
-        setError(input, message);
-        if (message && !firstInvalid) firstInvalid = input;
-      });
-
-      if (firstInvalid) {
-        firstInvalid.focus();
-        if (status) {
-          status.textContent = 'Some fields still need your attention.';
-          status.setAttribute('data-state', 'error');
-        }
-        return;
-      }
-
-      const name = fields.name.value.trim();
-      const from = fields.email.value.trim();
-      const type = fields.type.value;
-      const message = fields.message.value.trim();
-      const subject = `Project inquiry — ${type} — ${name}`;
-      const body = [
-        `Hello Lovely,`,
-        '',
-        message,
-        '',
-        `—`,
-        `Name: ${name}`,
-        `Email: ${from}`,
-        `Project type: ${type}`,
-        '',
-        'Sent from the lvlypintes portfolio contact form.'
-      ].join('\r\n');
-
-      const mailto = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      if (status) {
-        status.textContent = `Your email app should now open with the message prepared. If nothing happens, write to ${email} directly.`;
-        status.setAttribute('data-state', 'ok');
-      }
-      window.location.href = mailto;
-    });
-
-    // Copy-email controls
     const copyStatus = $('.copy-status');
+    if (!email || !copyStatus) return;
+
     async function copyEmail() {
-      if (!email) return;
       let copied = false;
       try {
         if (navigator.clipboard && window.isSecureContext) {
@@ -550,13 +457,12 @@
           helper.remove();
         } catch (error) { copied = false; }
       }
-      if (copyStatus) {
-        copyStatus.textContent = copied ? `Copied ${email} to your clipboard.` : 'Copy failed — please select the address and copy it manually.';
-      }
+      copyStatus.textContent = copied ? `Copied ${email} to your clipboard.` : 'Copy failed — please select the address and copy it manually.';
       window.setTimeout(() => {
-        if (copyStatus) copyStatus.textContent = '';
+        copyStatus.textContent = '';
       }, 3200);
     }
+
     $$('[data-copy-email]').forEach((button) => button.addEventListener('click', copyEmail));
   }
 
@@ -897,7 +803,7 @@
     hydratePager();
     initFilters();
     initLightbox();
-    initContact();
+    initCopyEmail();
     initLinkedIn();
     initPaperStack();
     initResume();

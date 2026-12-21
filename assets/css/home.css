@@ -246,7 +246,7 @@
   gap: 0.8rem;
   color: var(--gold);
   font-family: var(--font-mono);
-  font-size: clamp(0.75rem, 0.6vw, 0.82rem);
+  font-size: clamp(0.82rem, 0.62vw, 0.9rem);
   letter-spacing: 0.32em;
   text-transform: uppercase;
 }
@@ -283,7 +283,7 @@
   max-width: 45ch;
   margin: 0.58rem auto 0;
   color: var(--silver);
-  font-size: clamp(0.94rem, 0.58vw + 0.8rem, 1.16rem);
+  font-size: clamp(1rem, 0.6vw + 0.86rem, 1.22rem);
   font-style: italic;
   line-height: 1.5;
 }
@@ -308,7 +308,7 @@
   gap: 0.95rem;
   color: var(--silver);
   font-family: var(--font-mono);
-  font-size: clamp(0.75rem, 0.64vw, 0.86rem);
+  font-size: clamp(0.8rem, 0.66vw, 0.92rem);
   letter-spacing: 0.34em;
   line-height: 1.6;
   text-align: center;
@@ -432,7 +432,7 @@
 .hand-label__chapter {
   color: var(--gold);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.82rem;
   letter-spacing: 0.24em;
   line-height: 1.6;
   text-transform: uppercase;
@@ -464,7 +464,7 @@
 
 .hand-label__desc {
   color: var(--silver-soft);
-  font-size: clamp(0.94rem, 0.9vw, 1.04rem);
+  font-size: clamp(1rem, 0.92vw, 1.1rem);
   font-style: italic;
   line-height: 1.48;
 }
@@ -476,7 +476,7 @@
   margin-top: 0.68rem;
   color: var(--bone);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.82rem;
   letter-spacing: 0.2em;
   line-height: 1.5;
   text-transform: uppercase;
@@ -543,7 +543,7 @@
 .hand-sheet__chapter {
   color: var(--gold);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.82rem;
   letter-spacing: 0.24em;
   text-transform: uppercase;
 }
@@ -570,7 +570,7 @@
 .hand-sheet__desc {
   margin-top: 0.45rem;
   color: var(--silver-soft);
-  font-size: 1rem;
+  font-size: 1.08rem;
   font-style: italic;
   line-height: 1.45;
 }
@@ -656,7 +656,7 @@
 
   .home-intro__sub {
     max-width: 34ch;
-    font-size: 0.98rem;
+    font-size: 1.06rem;
   }
 
   .home-instruction {
@@ -682,7 +682,7 @@
     background: rgba(5, 5, 7, 0.9);
     color: var(--bone);
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.82rem;
     letter-spacing: 0.15em;
     line-height: 1.6;
     text-transform: uppercase;
@@ -798,7 +798,7 @@
 
   .hand-sheet__desc {
     margin-top: 0.25rem;
-    font-size: 0.9rem;
+    font-size: 1.02rem;
   }
 
   .hand-sheet__cta {
@@ -813,6 +813,6 @@
   }
 
   .home-instruction__text {
-    letter-spacing: 0.26em;
+    letter-spacing: 0.2em;
   }
 }

@@ -54,7 +54,7 @@ assets/
 
 `assets/js/data.js` is the single source of truth for chapters, hand geometry, and contact links:
 
-- `site.email`, `site.linkedin` (currently empty — LinkedIn card shows "coming soon"), `site.github`, `site.facebook`, `site.instagram`, `site.resumeText`
+- `site.email`, `site.linkedin`, `site.github`, `site.facebook`, `site.instagram`, `site.resumeText` — the Contracts page fills its email and LinkedIn links from here (the contact section links straight to email and LinkedIn; there is no form)
 - `hands` — hotspot positions as percentages of the 736 × 414 artwork
 
 ## Notes
