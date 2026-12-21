@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" role="img" aria-label="AguhED concept cover: a tracked hand with a gesture arc beside a presentation slide">
+<defs>
+<linearGradient id="agbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e0e12"/><stop offset="0.55" stop-color="#09090c"/><stop offset="1" stop-color="#070709"/></linearGradient>
+<radialGradient id="agglow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#b9a98c" stop-opacity="0.22"/><stop offset="0.55" stop-color="#8d7f66" stop-opacity="0.08"/><stop offset="1" stop-color="#070709" stop-opacity="0"/></radialGradient>
+<radialGradient id="agvig" cx="0.5" cy="0.46" r="0.75"><stop offset="0.55" stop-color="#050506" stop-opacity="0"/><stop offset="1" stop-color="#050506" stop-opacity="0.8"/></radialGradient>
+<linearGradient id="agft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070709" stop-opacity="0"/><stop offset="1" stop-color="#070709" stop-opacity="0.96"/></linearGradient>
+</defs>
+<rect width="1600" height="1000" fill="url(#agbg)"/>
+<rect width="1600" height="1000" fill="url(#agvig)"/>
+<circle cx="1105" cy="445" r="430" fill="url(#agglow)"/>
+
+<!-- radial ticks -->
+<g stroke="#c9c3b8" stroke-opacity="0.1" stroke-width="1.2"><line x1="1423" y1="445" x2="1625" y2="445"/><line x1="1420.28" y1="486.51" x2="1553.13" y2="504"/><line x1="1412.16" y1="527.3" x2="1541.6" y2="561.99"/><line x1="1398.79" y1="566.69" x2="1522.59" y2="617.97"/><line x1="1380.4" y1="604" x2="1555.33" y2="705"/><line x1="1357.29" y1="638.59" x2="1463.6" y2="720.16"/><line x1="1329.86" y1="669.86" x2="1424.61" y2="764.61"/><line x1="1298.59" y1="697.29" x2="1380.16" y2="803.6"/><line x1="1264" y1="720.4" x2="1365" y2="895.33"/><line x1="1226.69" y1="738.79" x2="1277.97" y2="862.59"/><line x1="1187.3" y1="752.16" x2="1221.99" y2="881.6"/><line x1="1146.51" y1="760.28" x2="1164" y2="893.13"/><line x1="1105" y1="763" x2="1105" y2="965"/><line x1="1063.49" y1="760.28" x2="1046" y2="893.13"/><line x1="1022.7" y1="752.16" x2="988.01" y2="881.6"/><line x1="983.31" y1="738.79" x2="932.03" y2="862.59"/><line x1="946" y1="720.4" x2="845" y2="895.33"/><line x1="911.41" y1="697.29" x2="829.84" y2="803.6"/><line x1="880.14" y1="669.86" x2="785.39" y2="764.61"/><line x1="852.71" y1="638.59" x2="746.4" y2="720.16"/><line x1="829.6" y1="604" x2="654.67" y2="705"/><line x1="811.21" y1="566.69" x2="687.41" y2="617.97"/><line x1="797.84" y1="527.3" x2="668.4" y2="561.99"/><line x1="789.72" y1="486.51" x2="656.87" y2="504"/><line x1="787" y1="445" x2="585" y2="445"/><line x1="789.72" y1="403.49" x2="656.87" y2="386"/><line x1="797.84" y1="362.7" x2="668.4" y2="328.01"/><line x1="811.21" y1="323.31" x2="687.41" y2="272.03"/><line x1="829.6" y1="286" x2="654.67" y2="185"/><line x1="852.71" y1="251.41" x2="746.4" y2="169.84"/><line x1="880.14" y1="220.14" x2="785.39" y2="125.39"/><line x1="911.41" y1="192.71" x2="829.84" y2="86.4"/><line x1="946" y1="169.6" x2="845" y2="-5.33"/><line x1="983.31" y1="151.21" x2="932.03" y2="27.41"/><line x1="1022.7" y1="137.84" x2="988.01" y2="8.4"/><line x1="1063.49" y1="129.72" x2="1046" y2="-3.13"/><line x1="1105" y1="127" x2="1105" y2="-75"/><line x1="1146.51" y1="129.72" x2="1164" y2="-3.13"/><line x1="1187.3" y1="137.84" x2="1221.99" y2="8.4"/><line x1="1226.69" y1="151.21" x2="1277.97" y2="27.41"/><line x1="1264" y1="169.6" x2="1365" y2="-5.33"/><line x1="1298.59" y1="192.71" x2="1380.16" y2="86.4"/><line x1="1329.86" y1="220.14" x2="1424.61" y2="125.39"/><line x1="1357.29" y1="251.41" x2="1463.6" y2="169.84"/><line x1="1380.4" y1="286" x2="1555.33" y2="185"/><line x1="1398.79" y1="323.31" x2="1522.59" y2="272.03"/><line x1="1412.16" y1="362.7" x2="1541.6" y2="328.01"/><line x1="1420.28" y1="403.49" x2="1553.13" y2="386"/></g>
+<circle cx="1105" cy="445" r="300" fill="none" stroke="#c9c3b8" stroke-opacity="0.18" stroke-width="1"/>
+<circle cx="1105" cy="445" r="258" fill="none" stroke="#a5977d" stroke-opacity="0.3" stroke-width="1" stroke-dasharray="4 11"/>
+<circle cx="1105" cy="445" r="212" fill="none" stroke="#c9c3b8" stroke-opacity="0.14" stroke-width="1"/>
+<circle cx="1105" cy="445" r="372" fill="none" stroke="#c9c3b8" stroke-opacity="0.1" stroke-width="1"/>
+
+<!-- presentation slide -->
+<g transform="rotate(-3 405 391)">
+  <rect x="176" y="260" width="470" height="282" rx="10" fill="none" stroke="#a5977d" stroke-opacity="0.22" stroke-width="10"/>
+  <rect x="170" y="250" width="470" height="282" rx="8" fill="#0c0e12" stroke="#ece6da" stroke-opacity="0.82" stroke-width="3.5"/>
+  <rect x="186" y="266" width="438" height="250" rx="4" fill="none" stroke="#a5977d" stroke-opacity="0.5" stroke-dasharray="3 9"/>
+  <rect x="212" y="302" width="214" height="15" rx="4" fill="#ece6da" fill-opacity="0.82"/>
+  <rect x="212" y="328" width="132" height="9" rx="4" fill="#a5977d" fill-opacity="0.7"/>
+  <rect x="212" y="372" width="236" height="8" rx="4" fill="#c9c3b8" fill-opacity="0.32"/>
+  <rect x="212" y="394" width="194" height="8" rx="4" fill="#c9c3b8" fill-opacity="0.32"/>
+  <rect x="212" y="416" width="220" height="8" rx="4" fill="#c9c3b8" fill-opacity="0.32"/>
+  <rect x="212" y="438" width="150" height="8" rx="4" fill="#c9c3b8" fill-opacity="0.22"/>
+  <g fill="#a5977d" fill-opacity="0.5">
+    <rect x="508" y="404" width="14" height="48" rx="2"/>
+    <rect x="530" y="384" width="14" height="68" rx="2"/>
+    <rect x="552" y="414" width="14" height="38" rx="2"/>
+    <rect x="574" y="368" width="14" height="84" rx="2"/>
+    <rect x="596" y="396" width="14" height="56" rx="2"/>
+  </g>
+  <line x1="496" y1="376" x2="496" y2="458" stroke="#a5977d" stroke-opacity="0.25" stroke-width="1"/>
+  <circle cx="218" cy="496" r="4.5" fill="#a5977d" fill-opacity="0.6"/>
+  <circle cx="238" cy="496" r="5.5" fill="#c25763"/>
+  <circle cx="258" cy="496" r="4.5" fill="#a5977d" fill-opacity="0.6"/>
+  <circle cx="278" cy="496" r="4.5" fill="#a5977d" fill-opacity="0.35"/>
+  <path d="M598 490 L612 498 L598 506" fill="none" stroke="#ece6da" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+
+<!-- gesture cue -->
+<g fill="none" stroke="#a5977d" stroke-opacity="0.75" stroke-width="3" stroke-linecap="round">
+  <path d="M858 352 Q 1092 176 1322 330"/>
+  <path d="M1022 254 L1064 238" stroke-opacity="0.4" stroke-dasharray="2 8"/>
+</g>
+<path d="M1343.6 344.47 L1315.88 339.14 L1328.12 320.86 Z" fill="#a5977d" fill-opacity="0.85"/>
+
+<!-- tracked hand -->
+<g transform="translate(1105 470) rotate(-6) scale(1.12)">
+  <g fill="#0c0e12" stroke="#ece6da" stroke-opacity="0.86" stroke-width="3.2" stroke-linejoin="round">
+    <rect x="56" y="-98" width="28" height="104" rx="14"/>
+    <rect x="18" y="-134" width="30" height="140" rx="15"/>
+    <rect x="-22" y="-154" width="30" height="160" rx="15"/>
+    <rect x="-62" y="-124" width="30" height="130" rx="15"/>
+    <rect x="-118" y="8" width="30" height="104" rx="15" transform="rotate(-42 -103 60)"/>
+    <rect x="-74" y="-16" width="148" height="158" rx="44"/>
+  </g>
+  <ellipse cx="0" cy="62" rx="46" ry="46" fill="none" stroke="#a5977d" stroke-opacity="0.5" stroke-dasharray="3 8"/>
+  <circle cx="0" cy="62" r="8" fill="#a5977d" fill-opacity="0.9"/>
+  <g stroke="#a5977d" stroke-opacity="0.3" stroke-width="1.4" stroke-dasharray="2 5"><line x1="-7" y1="-10" x2="-7" y2="-138"/><line x1="-47" y1="-10" x2="-47" y2="-108"/><line x1="33" y1="-10" x2="33" y2="-118"/><line x1="70" y1="-4" x2="70" y2="-84"/></g>
+  <g stroke="#ece6da" stroke-opacity="0.28" stroke-width="1.6" fill="none">
+    <path d="M-24 0 Q0 -8 24 0"/>
+    <path d="M-28 22 Q0 14 28 22"/>
+    <path d="M-24 74 Q0 86 24 74"/>
+  </g>
+  <circle cx="-47" cy="-120" r="17" fill="none" stroke="#c25763" stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="3 6"/><circle cx="-7" cy="-150" r="17" fill="none" stroke="#c25763" stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="3 6"/><circle cx="33" cy="-130" r="17" fill="none" stroke="#c25763" stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="3 6"/><circle cx="70" cy="-95" r="17" fill="none" stroke="#c25763" stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="3 6"/><circle cx="-126.42" cy="33.99" r="17" fill="none" stroke="#c25763" stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="3 6"/>
+  <circle cx="-47" cy="-120" r="6.5" fill="#c25763"/><circle cx="-7" cy="-150" r="6.5" fill="#c25763"/><circle cx="33" cy="-130" r="6.5" fill="#c25763"/><circle cx="70" cy="-95" r="6.5" fill="#c25763"/><circle cx="-126.42" cy="33.99" r="6.5" fill="#c25763"/>
+</g>
+
+<!-- gesture readout chip -->
+<g transform="translate(404 200)">
+  <rect x="0" y="0" width="238" height="36" fill="#131318" stroke="#c9c3b8" stroke-opacity="0.6"/>
+  <circle cx="20" cy="18" r="6" fill="#d35460"/>
+  <text x="38" y="24" font-family="'Courier New', Consolas, monospace" font-size="18" letter-spacing="3" fill="#ece6da">GESTURE · NEXT</text>
+</g>
+
+<path d="M808 219L811.25 228.75L821 232L811.25 235.25L808 245L804.75 235.25L795 232L804.75 228.75Z" fill="#a5977d" fill-opacity="0.85"/>
+<path d="M782 293L783.75 298.25L789 300L783.75 301.75L782 307L780.25 301.75L775 300L780.25 298.25Z" fill="#ece6da" fill-opacity="0.6"/>
+<path d="M1408 611L1411.75 622.25L1423 626L1411.75 629.75L1408 641L1404.25 629.75L1393 626L1404.25 622.25Z" fill="#ece6da" fill-opacity="0.6"/>
+<path d="M868 707L870.25 713.75L877 716L870.25 718.25L868 725L865.75 718.25L859 716L865.75 713.75Z" fill="#a5977d" fill-opacity="0.7"/>
+<path d="M1262 238L1264 244L1270 246L1264 248L1262 254L1260 248L1254 246L1260 244Z" fill="#ece6da" fill-opacity="0.45"/>
+
+<rect x="0" y="600" width="1600" height="400" fill="url(#agft)"/>
+<text x="78" y="872" font-family="'Courier New', Consolas, monospace" font-size="17" letter-spacing="6" fill="#a5977d">SCHOOL PROJECT · ACCESSIBILITY &amp; AI</text>
+<text x="78" y="928.76" font-family="Georgia, 'Times New Roman', serif" font-size="66" letter-spacing="9" fill="#ece6da">AGUHED</text>
+<text x="78" y="968.76" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="27" fill="#c9c3b8" fill-opacity="0.92">Slides that move with a gesture — or a sign.</text>
+<text x="1534" y="86" text-anchor="end" font-family="'Courier New', Consolas, monospace" font-size="17" letter-spacing="5" fill="#c9c3b8" fill-opacity="0.65">REACT · DJANGO · MEDIAPIPE</text>
+<text x="1536" y="950" text-anchor="end" font-family="'Courier New', Consolas, monospace" font-size="15" letter-spacing="4" fill="#c9c3b8" fill-opacity="0.55">PLATE 00 · CONCEPT COVER</text>
+<rect x="26" y="26" width="1548" height="948" fill="none" stroke="#c9c3b8" stroke-opacity="0.24" stroke-width="1.5"/>
+<rect x="36" y="36" width="1528" height="928" fill="none" stroke="#a5977d" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="2 9"/>
+<path d="M26 60V26H60" fill="none" stroke="#a5977d" stroke-width="3.5"/><path d="M1574 60V26H1540" fill="none" stroke="#a5977d" stroke-width="3.5"/><path d="M26 940V974H60" fill="none" stroke="#a5977d" stroke-width="3.5"/><path d="M1574 940V974H1540" fill="none" stroke="#a5977d" stroke-width="3.5"/>
+</svg>

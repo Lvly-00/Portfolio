@@ -253,8 +253,10 @@ The resulting atlas is 1024 × 580 (about 0.9 MB); its 60 sprite rects are embed
 
 - Contact email (`lovelypintes@gmail.com`) and phone (`0992 955 9256`) come from the uploaded résumé.
   The LinkedIn URL is not yet listed.
-- Project AERIS, Ride Companion, the Uniform Detection System, LOELSKIEE Photography, and
-  Sleepywears.ph use real app and website screenshots (stored under `assets/img/website/`).
+- Project AERIS, Ride Companion, the Uniform Detection System, LOELSKIEE Photography,
+  Sleepywears.ph, and Hi, Baby! use real app and website screenshots (stored under
+  `assets/img/website/`). AguhED has no live demo or screenshots in its repository, so its School
+  Projects card uses a concept cover (`assets/img/aguhed-cover.svg`) and links to its GitHub source.
 - **Ride Companion** is live on Google Play: its icon and portrait screenshots are pulled from the
   store listing (`assets/img/ride-companion-icon.png`, `assets/img/ride-companion-shot-1..5.jpg`).
   If the listing images change, re-download them and keep the same filenames.

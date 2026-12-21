@@ -1451,6 +1451,20 @@
   padding: clamp(1.5rem, 3vw, 2.4rem);
 }
 
+/* Small paired cards for School Projects — one main screenshot each. */
+.commission-grid--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Three small cards for School Projects — one main image each. */
+.commission-grid--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.commission-card__cover--top img {
+  object-position: top center;
+}
+
 .commission-card {
   display: flex;
   flex-direction: column;
@@ -3425,6 +3439,20 @@ a.channel-card:hover {
     grid-template-columns: 1fr;
   }
 
+  /* Third School Projects card spans the row so no card sits alone. */
+  .commission-grid--three .commission-card:last-child {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .commission-grid--three .commission-card:last-child .commission-card__cover {
+    aspect-ratio: auto;
+    min-height: 13rem;
+    border-right: 1px solid var(--line);
+    border-bottom: 0;
+  }
+
   .honor-row {
     grid-template-columns: 2.4rem minmax(0, 1fr) auto;
   }
@@ -3526,6 +3554,18 @@ a.channel-card:hover {
   }
 
   .commission-grid--single .commission-card__cover {
+    aspect-ratio: 16 / 10;
+    min-height: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .commission-grid--three .commission-card:last-child {
+    grid-column: auto;
+    display: flex;
+  }
+
+  .commission-grid--three .commission-card:last-child .commission-card__cover {
     aspect-ratio: 16 / 10;
     min-height: 0;
     border-right: 0;
