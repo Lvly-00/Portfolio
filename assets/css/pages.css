@@ -1318,6 +1318,20 @@
   object-position: top center;
 }
 
+/* Sleepywears.ph — three desktop screenshots contained at their mixed ratios. */
+.project-gallery--trio {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.project-gallery--trio .gallery-thumb {
+  aspect-ratio: 4 / 3;
+  background: #070709;
+}
+
+.project-gallery--trio .gallery-thumb img {
+  object-fit: contain;
+}
+
 /* Uniform Detection — desktop screenshots kept at their native 16:10 frame. */
 .project-gallery--wide {
   grid-template-columns: repeat(2, minmax(0, 1fr));
