@@ -1318,6 +1318,15 @@
   object-position: top center;
 }
 
+/* Uniform Detection — desktop screenshots kept at their native 16:10 frame. */
+.project-gallery--wide {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.project-gallery--wide .gallery-thumb {
+  aspect-ratio: 16 / 10;
+}
+
 /* Beside the text column there is room to give the Ride Companion app icon a
    taller cover, so the visual column reaches the same depth as the write-up. */
 @media (min-width: 1241px) {
