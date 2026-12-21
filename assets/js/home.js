@@ -1,0 +1,529 @@
+/* global window, document, Image, requestAnimationFrame, performance */
+/**
+ * LVLY — Codex Noctis · Homepage
+ * Drives the original 24-frame artwork loop, the six hand hotspots, the hover
+ * labels, the touch selection sheet and the cinematic intro.
+ */
+(function () {
+  'use strict';
+
+  const data = window.LVLY_DATA || { chapters: [], hands: [], site: {} };
+  const $ = (selector, scope = document) => scope.querySelector(selector);
+  const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
+  const gsap = window.gsap;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const coarsePointer = window.matchMedia('(hover: none), (pointer: coarse)');
+  const compactMedia = window.matchMedia('(max-aspect-ratio: 1/1), (max-height: 560px)');
+  const FRAME_COUNT = 24;
+  const FRAME_INTERVAL = 125; // 8 fps — slow, breathing movement
+
+  const stage = $('.home-stage');
+  const scene = $('#scene');
+  const art = $('#sceneArt');
+  if (!stage || !scene || !art) return;
+
+  const hotspots = $('.hotspots');
+  const label = $('#handLabel');
+  const sheet = $('#handSheet');
+  const tag = $('#handTag');
+  const loader = $('#loader');
+
+  const chapterById = (id) => data.chapters.find((chapter) => chapter.id === id);
+  const handById = (id) => data.hands.find((hand) => hand.id === id);
+  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+  const isCompact = () => compactMedia.matches;
+  const usesTouchFlow = () => compactMedia.matches || coarsePointer.matches;
+
+  const state = {
+    activeId: null,
+    hoveredId: null,
+    focusedId: null,
+    touchSelectedId: null,
+    lastCompact: compactMedia.matches,
+    labelToken: 0
+  };
+
+  let player = null;
+
+  /* ------------------------------------------------------------------------
+     Build the invisible hotspots from the artwork geometry
+     ------------------------------------------------------------------------ */
+
+  function buildHotspots() {
+    const fragment = document.createDocumentFragment();
+    data.hands.forEach((hand) => {
+      const chapter = chapterById(hand.id);
+      if (!chapter) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'hand';
+      button.dataset.hand = hand.id;
+      button.style.setProperty('--x', `${hand.x}%`);
+      button.style.setProperty('--y', `${hand.y}%`);
+      button.style.setProperty('--w', `${hand.w}%`);
+      button.style.setProperty('--h', `${hand.h}%`);
+      button.setAttribute('aria-label', `${chapter.title} — ${chapter.short}. ${chapter.description}`);
+      button.innerHTML =
+        '<span class="hand__aura" aria-hidden="true"></span>' +
+        '<span class="hand__ring" aria-hidden="true"></span>' +
+        '<span class="hand__spark" aria-hidden="true"></span>' +
+        '<span class="hand__spark" aria-hidden="true"></span>' +
+        '<span class="hand__spark" aria-hidden="true"></span>';
+      button.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'touch' || usesTouchFlow()) return;
+        state.hoveredId = hand.id;
+        activate(hand.id, 'hover');
+      });
+      button.addEventListener('pointerleave', (event) => {
+        if (event.pointerType === 'touch') return;
+        if (state.hoveredId === hand.id) state.hoveredId = null;
+        if (state.focusedId !== hand.id && state.touchSelectedId !== hand.id && !state.hoveredId) {
+          deactivate();
+        }
+      });
+      button.addEventListener('focus', () => {
+        state.focusedId = hand.id;
+        // Keyboard focus should reveal the label; pointer focus already has hover.
+        if (!state.hoveredId || state.focusedId === hand.id) activate(hand.id, 'focus');
+      });
+      button.addEventListener('blur', () => {
+        if (state.focusedId === hand.id) state.focusedId = null;
+        if (!state.hoveredId && state.touchSelectedId !== hand.id) deactivate();
+      });
+      button.addEventListener('click', (event) => {
+        const chapter = chapterById(hand.id);
+        if (usesTouchFlow() && event.detail > 0 && state.touchSelectedId !== hand.id) {
+          event.preventDefault();
+          state.touchSelectedId = hand.id;
+          activate(hand.id, 'touch');
+          return;
+        }
+        event.preventDefault();
+        if (window.LVLY && typeof window.LVLY.navigateTo === 'function') {
+          window.LVLY.navigateTo(chapter.href);
+        } else {
+          window.location.href = chapter.href;
+        }
+      });
+      fragment.appendChild(button);
+    });
+    hotspots.appendChild(fragment);
+  }
+
+  /* ------------------------------------------------------------------------
+     Activate / deactivate hands
+     ------------------------------------------------------------------------ */
+
+  function setActiveVisual(id) {
+    $$('.hand', hotspots).forEach((button) => {
+      const active = button.dataset.hand === id;
+      button.classList.toggle('is-active', active);
+    });
+    if (id) {
+      const hand = handById(id);
+      stage.classList.add('has-active-hand');
+      scene.style.setProperty('--hx', `${hand.x}%`);
+      scene.style.setProperty('--hy', `${hand.y}%`);
+    } else {
+      stage.classList.remove('has-active-hand');
+    }
+  }
+
+  function activate(id, source) {
+    const hand = handById(id);
+    const chapter = chapterById(id);
+    const button = $(`.hand[data-hand="${id}"]`, hotspots);
+    if (!hand || !chapter || !button) return;
+    state.activeId = id;
+    setActiveVisual(id);
+    if (player) player.setPaused(true);
+
+    if (isCompact()) {
+      hideLabel(true);
+      showSheet(chapter, source);
+      positionTag(button, chapter);
+    } else {
+      hideSheet();
+      showLabel(button, hand, chapter);
+      hideTag();
+    }
+  }
+
+  function deactivate() {
+    state.activeId = null;
+    state.hoveredId = null;
+    state.focusedId = null;
+    state.touchSelectedId = null;
+    setActiveVisual(null);
+    hideLabel();
+    hideSheet();
+    hideTag();
+    if (player) player.setPaused(false);
+  }
+
+  /* ------------------------------------------------------------------------
+     Desktop hover label
+     ------------------------------------------------------------------------ */
+
+  function showLabel(button, hand, chapter) {
+    if (!label) return;
+    state.labelToken += 1;
+    const token = state.labelToken;
+    label.dataset.side = hand.side;
+    label.querySelector('.hand-label__chapter').textContent = `Chapter ${chapter.roman} · ${chapter.folio}`;
+    label.querySelector('.hand-label__title').textContent = chapter.title;
+    label.querySelector('.hand-label__desc').textContent = chapter.description;
+    label.querySelector('.hand-label__cta-text').textContent = 'Enter the chapter';
+    label.setAttribute('aria-hidden', 'false');
+    label.classList.add('is-visible');
+    positionLabel(button, hand);
+
+    if (gsap && !reduceMotion.matches) {
+      gsap.killTweensOf(label);
+      gsap.killTweensOf(label.querySelectorAll('.hand-label__inner > *'));
+      gsap.fromTo(
+        label,
+        { autoAlpha: 0, y: 12, filter: 'blur(5px)' },
+        { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.46, ease: 'power3.out', overwrite: true }
+      );
+      gsap.fromTo(
+        label.querySelectorAll('.hand-label__inner > *'),
+        { y: 9, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.42, stagger: 0.055, delay: 0.06, ease: 'power2.out', overwrite: true }
+      );
+    }
+    void token;
+  }
+
+  function hideLabel(immediate = false) {
+    if (!label) return;
+    state.labelToken += 1;
+    if (gsap && !reduceMotion.matches && !immediate) {
+      gsap.killTweensOf(label);
+      gsap.to(label, {
+        autoAlpha: 0,
+        y: 7,
+        duration: 0.24,
+        ease: 'power2.in',
+        overwrite: true,
+        onComplete: () => {
+          if (!state.activeId && !isCompact()) {
+            label.classList.remove('is-visible');
+            label.setAttribute('aria-hidden', 'true');
+          }
+        }
+      });
+    } else {
+      if (gsap) {
+        gsap.killTweensOf(label);
+        gsap.set(label, { clearProps: 'opacity,visibility,transform,filter' });
+      }
+      label.classList.remove('is-visible');
+      label.style.opacity = '';
+      label.style.visibility = '';
+      label.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  function positionLabel(button, hand) {
+    if (!label) return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const header = $('#lvly-header');
+    const headerBottom = header ? header.getBoundingClientRect().bottom : 80;
+    const rect = button.getBoundingClientRect();
+    const labelW = label.offsetWidth;
+    const labelH = label.offsetHeight;
+    const margin = clamp(vw * 0.018, 12, 28);
+    const instruction = $('.home-instruction');
+    const instructionTop = instruction ? instruction.getBoundingClientRect().top : vh - 60;
+
+    let x = hand.side === 'left' ? margin : vw - labelW - margin;
+    let y;
+    if (hand.place === 'above') {
+      y = rect.top - labelH + rect.height * 0.08;
+    } else {
+      y = rect.bottom - rect.height * 0.05;
+    }
+    x = clamp(x, margin, vw - labelW - margin);
+    y = clamp(y, headerBottom + 10, Math.max(headerBottom + 10, instructionTop - labelH - 12));
+    label.style.left = `${Math.round(x)}px`;
+    label.style.top = `${Math.round(y)}px`;
+  }
+
+  /* ------------------------------------------------------------------------
+     Touch / compact tag + bottom sheet
+     ------------------------------------------------------------------------ */
+
+  function positionTag(button, chapter) {
+    if (!tag) return;
+    tag.textContent = `${chapter.roman} · ${chapter.title}`;
+    tag.classList.add('is-visible');
+    tag.setAttribute('aria-hidden', 'false');
+    const rect = button.getBoundingClientRect();
+    const tagW = tag.offsetWidth;
+    const tagH = tag.offsetHeight;
+    const vw = window.innerWidth;
+    const header = $('#lvly-header');
+    const minTop = (header ? header.getBoundingClientRect().bottom : 60) + 6;
+    let x = clamp(rect.left + rect.width / 2 - tagW / 2, 8, vw - tagW - 8);
+    let y = rect.top - tagH - 8;
+    if (y < minTop) y = rect.bottom + 8;
+    tag.style.left = `${Math.round(x)}px`;
+    tag.style.top = `${Math.round(y)}px`;
+  }
+
+  function hideTag() {
+    if (!tag) return;
+    tag.classList.remove('is-visible');
+    tag.setAttribute('aria-hidden', 'true');
+  }
+
+  function showSheet(chapter, source) {
+    if (!sheet) return;
+    sheet.querySelector('.hand-sheet__chapter').textContent = `Chapter ${chapter.roman} · ${chapter.folio}`;
+    sheet.querySelector('.hand-sheet__title').textContent = chapter.title;
+    sheet.querySelector('.hand-sheet__desc').textContent = chapter.description;
+    const cta = sheet.querySelector('.hand-sheet__cta');
+    if (cta) {
+      cta.href = chapter.href;
+      cta.setAttribute('aria-label', `Enter ${chapter.title}`);
+    }
+    sheet.classList.add('is-open');
+    sheet.setAttribute('aria-hidden', 'false');
+    if (source === 'focus') {
+      // Keep focus on the hand for keyboard users; the sheet is announced visually.
+      sheet.dataset.source = 'focus';
+    } else {
+      delete sheet.dataset.source;
+    }
+  }
+
+  function hideSheet() {
+    if (!sheet) return;
+    sheet.classList.remove('is-open');
+    sheet.setAttribute('aria-hidden', 'true');
+  }
+
+  function initSheet() {
+    if (!sheet) return;
+    const close = sheet.querySelector('.hand-sheet__close');
+    if (close) {
+      close.addEventListener('click', () => {
+        const active = state.activeId;
+        deactivate();
+        const handButton = active ? $(`.hand[data-hand="${active}"]`, hotspots) : null;
+        if (handButton) handButton.focus({ preventScroll: true });
+      });
+    }
+    // Tapping the empty stage dismisses the current selection on touch layouts.
+    document.addEventListener('pointerdown', (event) => {
+      if (!state.activeId || !isCompact()) return;
+      if (event.target.closest('.hand') || event.target.closest('.hand-sheet')) return;
+      deactivate();
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Original artwork frame sequence
+     ------------------------------------------------------------------------ */
+
+  function createFramePlayer() {
+    const frames = Array.from(
+      { length: FRAME_COUNT },
+      (_, index) => `Background/frame_${String(index + 1).padStart(3, '0')}.jpg`
+    );
+    const cache = frames.map((src, index) => ({ src, loaded: index === 0, img: null }));
+    let index = 0;
+    let paused = false;
+    let last = 0;
+    let raf = 0;
+    let started = false;
+
+    // Preload the remaining 23 frames quietly after the first paint.
+    window.setTimeout(() => {
+      cache.forEach((entry, i) => {
+        if (i === 0) return;
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => {
+          entry.loaded = true;
+          entry.img = img;
+        };
+        img.src = entry.src;
+      });
+    }, 120);
+
+    function tick(now) {
+      raf = requestAnimationFrame(tick);
+      if (!started) return;
+      const blocked = paused || document.hidden || reduceMotion.matches || state.activeId || document.body.classList.contains('menu-open');
+      if (blocked) {
+        last = now;
+        return;
+      }
+      if (now - last < FRAME_INTERVAL) return;
+      last = now;
+      for (let step = 1; step <= FRAME_COUNT; step += 1) {
+        const next = (index + step) % FRAME_COUNT;
+        if (cache[next].loaded) {
+          index = next;
+          art.src = cache[index].src;
+          break;
+        }
+      }
+    }
+
+    raf = requestAnimationFrame(tick);
+    return {
+      start() {
+        started = true;
+        last = performance.now();
+      },
+      setPaused(value) {
+        paused = value;
+      },
+      destroy() {
+        cancelAnimationFrame(raf);
+      },
+      frames
+    };
+  }
+
+  /* ------------------------------------------------------------------------
+     Parallax, dust and loader
+     ------------------------------------------------------------------------ */
+
+  function initParallax() {
+    let raf = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+
+    function paint() {
+      raf = 0;
+      currentX += (targetX - currentX) * 0.16;
+      currentY += (targetY - currentY) * 0.16;
+      scene.style.setProperty('--px', `${currentX.toFixed(2)}px`);
+      scene.style.setProperty('--py', `${currentY.toFixed(2)}px`);
+      if (Math.abs(targetX - currentX) > 0.08 || Math.abs(targetY - currentY) > 0.08) {
+        raf = requestAnimationFrame(paint);
+      }
+    }
+
+    stage.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'touch' || isCompact() || reduceMotion.matches) return;
+      const nx = event.clientX / window.innerWidth - 0.5;
+      const ny = event.clientY / window.innerHeight - 0.5;
+      targetX = nx * -16;
+      targetY = ny * -10;
+      if (!raf) raf = requestAnimationFrame(paint);
+    });
+
+    stage.addEventListener('pointerleave', () => {
+      targetX = 0;
+      targetY = 0;
+      if (!raf) raf = requestAnimationFrame(paint);
+    });
+  }
+
+  function initDust() {
+    const dust = $('.home-dust');
+    if (!dust || reduceMotion.matches) return;
+    const particles = [
+      [8, 62, 17, 0, 12], [18, 78, 21, 3, -18], [29, 84, 15, 6, 9], [41, 90, 24, 1, -10],
+      [56, 86, 19, 4, 16], [67, 92, 22, 8, -14], [79, 82, 16, 2, 10], [91, 74, 20, 5, -12],
+      [13, 40, 25, 7, 8], [88, 36, 23, 9, -9], [49, 72, 18, 11, 6], [73, 58, 26, 12, -7]
+    ];
+    dust.innerHTML = particles
+      .map(
+        ([left, top, dur, delay, drift]) =>
+          `<i style="left:${left}%;top:${top}%;--dur:${dur}s;--delay:-${delay}s;--drift:${drift}px"></i>`
+      )
+      .join('');
+  }
+
+  function wait(ms) {
+    return new Promise((resolve) => window.setTimeout(resolve, ms));
+  }
+
+  function playIntro() {
+    if (!gsap || reduceMotion.matches) return;
+    gsap.killTweensOf('.home-intro__eyebrow, .home-intro h1, .home-intro__sub, .home-instruction, .hand');
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    tl.from('.home-intro__eyebrow', { opacity: 0, y: -12, duration: 0.9 }, 0.05)
+      .from('.home-intro h1', { opacity: 0, y: -14, filter: 'blur(7px)', duration: 1.15 }, 0.16)
+      .from('.home-intro__sub', { opacity: 0, y: -8, duration: 0.95 }, 0.36)
+      .from('.home-instruction', { opacity: 0, y: 14, duration: 0.95 }, 0.6)
+      .from('.hand', { opacity: 0, duration: 1.2, stagger: 0.08 }, 0.52);
+  }
+
+  async function revealPage() {
+    const startedAt = performance.now();
+    const minDuration = reduceMotion.matches ? 80 : 820;
+    try {
+      await Promise.race([art.decode ? art.decode().catch(() => {}) : Promise.resolve(), wait(1600)]);
+    } catch (error) {
+      // The artwork stays visible even if decode() is unsupported.
+    }
+    const remaining = Math.max(0, minDuration - (performance.now() - startedAt));
+    await wait(remaining);
+    if (loader) {
+      loader.classList.add('is-done');
+      window.setTimeout(() => loader.remove(), 1100);
+    }
+    stage.classList.add('is-ready');
+    playIntro();
+    if (player) player.start();
+  }
+
+  /* ------------------------------------------------------------------------
+     Resize / viewport transitions
+     ------------------------------------------------------------------------ */
+
+  function initResize() {
+    let timer = 0;
+    const handle = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const compact = isCompact();
+        if (compact !== state.lastCompact) {
+          state.lastCompact = compact;
+          deactivate();
+          return;
+        }
+        if (!state.activeId) return;
+        const button = $(`.hand[data-hand="${state.activeId}"]`, hotspots);
+        const hand = handById(state.activeId);
+        const chapter = chapterById(state.activeId);
+        if (!button || !hand || !chapter) return;
+        if (compact) positionTag(button, chapter);
+        else positionLabel(button, hand);
+      }, 90);
+    };
+    window.addEventListener('resize', handle);
+    window.addEventListener('scroll', handle, { passive: true });
+    if (compactMedia.addEventListener) compactMedia.addEventListener('change', handle);
+  }
+
+  function init() {
+    buildHotspots();
+    initDust();
+    initSheet();
+    initParallax();
+    initResize();
+    player = createFramePlayer();
+    if (reduceMotion.matches) {
+      // Keep the first frame as a still artwork for reduced-motion visitors.
+      art.src = 'Background/frame_001.jpg';
+    }
+    revealPage();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

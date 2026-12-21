@@ -1,0 +1,925 @@
+/* ==========================================================================
+   LVLY — CODEX NOCTIS · Homepage / interactive entrance
+   ========================================================================== */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 46%, rgba(108, 29, 37, 0.15), transparent 34%),
+    radial-gradient(circle at 50% 46%, #0d0d10 0%, #050506 62%, #020203 100%);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.9s ease, visibility 0s linear 0.95s;
+}
+
+.loader::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+  background-size: 220px 220px;
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+.loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loader__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.15rem;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.loader__sigil {
+  position: relative;
+  width: 5.2rem;
+  height: 5.2rem;
+  margin-bottom: 0.7rem;
+  border: 1px solid rgba(201, 195, 184, 0.28);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.loader__sigil::before {
+  content: '';
+  position: absolute;
+  inset: -0.65rem;
+  border: 1px dashed rgba(165, 151, 125, 0.42);
+  border-radius: 50%;
+  animation: spinSlow 16s linear infinite;
+}
+
+.loader__sigil::after {
+  content: '';
+  position: absolute;
+  inset: 1.15rem;
+  border: 1px solid rgba(236, 230, 218, 0.62);
+  transform: rotate(45deg);
+  animation: loaderDiamond 2.6s ease-in-out infinite;
+}
+
+.loader__sigil span {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--bone);
+}
+
+.loader__name {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
+  color: var(--bone);
+}
+
+.loader__tag {
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.loader__bar {
+  width: 11rem;
+  height: 1px;
+  margin-top: 0.4rem;
+  background: rgba(201, 195, 184, 0.16);
+  overflow: hidden;
+}
+
+.loader__bar i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--bone), transparent);
+  transform: translateX(-100%);
+  animation: loaderSweep 1.55s ease-in-out infinite;
+}
+
+@keyframes loaderSweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes loaderDiamond {
+  0%, 100% { transform: rotate(45deg) scale(0.8); opacity: 0.5; }
+  50% { transform: rotate(225deg) scale(1); opacity: 1; }
+}
+
+.home {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  min-height: 32rem;
+  overflow: hidden;
+  background: #030304;
+}
+
+.home-stage {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 42%, #17171a 0%, #070708 54%, #020203 100%);
+}
+
+/* --------------------------------------------------------------------------
+   The artwork scene — hotspot percentages are relative to this exact box
+   -------------------------------------------------------------------------- */
+
+.scene {
+  --px: 0px;
+  --py: 0px;
+  --hx: 50%;
+  --hy: 50%;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(102vw, calc(102svh * 1.77778));
+  aspect-ratio: 736 / 414;
+  transform: translate(calc(-50% + var(--px)), calc(-50% + var(--py))) scale(1.012);
+  transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.scene__art-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #050506;
+}
+
+.scene__art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: contrast(1.025) brightness(0.96);
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.scene__art--poster {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.scene__art--poster.is-visible {
+  opacity: 1;
+}
+
+.scene__vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 72% 68% at 50% 48%, transparent 36%, rgba(0, 0, 0, 0.22) 68%, rgba(0, 0, 0, 0.68) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, transparent 18%, transparent 80%, rgba(0, 0, 0, 0.52) 100%);
+}
+
+.scene__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 36% 44% at var(--hx) var(--hy), rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.1) 38%, rgba(0, 0, 0, 0.42) 78%, rgba(0, 0, 0, 0.54) 100%);
+  opacity: 0;
+  transition: opacity 0.65s ease;
+}
+
+.home-stage.has-active-hand .scene__shade {
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Invisible hand hotspots
+   -------------------------------------------------------------------------- */
+
+.hotspots {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+.hand {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--bone);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.hand:focus-visible {
+  outline: none;
+}
+
+.hand__aura,
+.hand__ring,
+.hand__spark {
+  position: absolute;
+  pointer-events: none;
+}
+
+.hand__aura {
+  inset: -32% -24%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at center, rgba(240, 234, 222, 0.34) 0%, rgba(218, 208, 190, 0.18) 26%, rgba(165, 151, 125, 0.07) 46%, transparent 70%);
+  filter: blur(5px);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transform: scale(0.86);
+  transition: opacity 0.55s ease, transform 0.85s var(--ease-out);
+}
+
+.hand__ring {
+  inset: 8% 12%;
+  border: 1px dashed rgba(236, 230, 218, 0.55);
+  border-radius: 50%;
+  -webkit-mask-image: conic-gradient(from 20deg, #000 0 17%, transparent 17% 31%, #000 31% 66%, transparent 66% 81%, #000 81% 100%);
+  mask-image: conic-gradient(from 20deg, #000 0 17%, transparent 17% 31%, #000 31% 66%, transparent 66% 81%, #000 81% 100%);
+  opacity: 0;
+  transform: scale(0.82) rotate(-18deg);
+  filter: drop-shadow(0 0 7px rgba(236, 230, 218, 0.42));
+  transition: opacity 0.55s ease, transform 0.8s var(--ease-out);
+}
+
+.hand__spark {
+  width: 0.28rem;
+  height: 0.28rem;
+  background: #fff;
+  box-shadow: 0 0 10px 2px rgba(255, 250, 238, 0.8);
+  transform: rotate(45deg) scale(0);
+  opacity: 0;
+  transition: opacity 0.4s ease, transform 0.7s var(--ease-out);
+}
+
+.hand__spark:nth-child(3) {
+  top: 3%;
+  left: 26%;
+}
+
+.hand__spark:nth-child(4) {
+  right: 7%;
+  top: 42%;
+  transition-delay: 0.08s;
+}
+
+.hand__spark:nth-child(5) {
+  bottom: 5%;
+  left: 37%;
+  transition-delay: 0.16s;
+}
+
+.hand:hover .hand__aura,
+.hand.is-active .hand__aura,
+.hand:focus-visible .hand__aura {
+  opacity: 1;
+  transform: scale(1.04);
+}
+
+.hand:hover .hand__ring,
+.hand.is-active .hand__ring,
+.hand:focus-visible .hand__ring {
+  opacity: 0.86;
+  transform: scale(1) rotate(0deg);
+}
+
+.hand.is-active .hand__ring {
+  animation: handRing 26s linear infinite;
+}
+
+.hand:hover .hand__spark,
+.hand.is-active .hand__spark,
+.hand:focus-visible .hand__spark {
+  opacity: 0.92;
+  transform: rotate(45deg) scale(1);
+}
+
+@keyframes handRing {
+  from { transform: scale(1) rotate(0deg); }
+  to { transform: scale(1) rotate(360deg); }
+}
+
+/* --------------------------------------------------------------------------
+   Intro copy & bottom instruction
+   -------------------------------------------------------------------------- */
+
+.home-intro {
+  position: absolute;
+  top: clamp(5.6rem, 10.2vh, 7.6rem);
+  left: 50%;
+  z-index: 6;
+  width: min(92vw, 60rem);
+  text-align: center;
+  pointer-events: none;
+  transform: translateX(-50%);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.95), 0 0 42px rgba(0, 0, 0, 0.72);
+}
+
+.home-intro__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: clamp(0.5rem, 0.55vw, 0.62rem);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.home-intro__eyebrow::before,
+.home-intro__eyebrow::after {
+  content: '';
+  width: 2rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold));
+  opacity: 0.75;
+}
+
+.home-intro__eyebrow::after {
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+
+.home-intro h1 {
+  margin-top: 0.55rem;
+  color: var(--bone);
+  font-family: var(--font-display);
+  font-size: clamp(1.32rem, 2.42vw, 2.42rem);
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  line-height: 1.22;
+  text-transform: uppercase;
+}
+
+.home-intro h1 span {
+  display: inline;
+}
+
+.home-intro__sub {
+  max-width: 45ch;
+  margin: 0.58rem auto 0;
+  color: var(--silver);
+  font-size: clamp(0.94rem, 0.58vw + 0.8rem, 1.16rem);
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.home-instruction {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1rem, 2.6vh, 1.8rem);
+  z-index: 850;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.72rem;
+  pointer-events: none;
+  transform: translateX(-50%);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.95);
+}
+
+.home-instruction__text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.95rem;
+  color: var(--silver);
+  font-family: var(--font-mono);
+  font-size: clamp(0.52rem, 0.58vw, 0.65rem);
+  letter-spacing: 0.34em;
+  line-height: 1.6;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.home-instruction__text::before,
+.home-instruction__text::after {
+  content: '';
+  width: clamp(1.2rem, 3.2vw, 3rem);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line-strong));
+}
+
+.home-instruction__text::after {
+  background: linear-gradient(90deg, var(--line-strong), transparent);
+}
+
+.mouse-indicator {
+  position: relative;
+  width: 1.18rem;
+  height: 1.95rem;
+  border: 1px solid rgba(201, 195, 184, 0.56);
+  border-radius: 0.72rem;
+  box-shadow: 0 0 22px rgba(201, 195, 184, 0.1);
+}
+
+.mouse-indicator::before {
+  content: '';
+  position: absolute;
+  top: 0.36rem;
+  left: 50%;
+  width: 2px;
+  height: 0.44rem;
+  border-radius: 1px;
+  background: var(--bone);
+  transform: translateX(-50%);
+  animation: mouseWheel 2.3s ease-in-out infinite;
+}
+
+@keyframes mouseWheel {
+  0% { opacity: 0; transform: translate(-50%, -2px); }
+  28% { opacity: 1; }
+  72% { opacity: 1; transform: translate(-50%, 8px); }
+  100% { opacity: 0; transform: translate(-50%, 10px); }
+}
+
+/* --------------------------------------------------------------------------
+   Hover label (desktop / keyboard) — positioned in viewport coordinates by JS
+   -------------------------------------------------------------------------- */
+
+.hand-label {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 840;
+  width: clamp(13.5rem, 18vw, 17rem);
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  text-align: left;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+  will-change: transform, opacity;
+}
+
+.hand-label.is-visible {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.35s ease;
+}
+
+.hand-label[data-side='right'] {
+  text-align: right;
+}
+
+.hand-label__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.08rem 1.18rem 1rem;
+  border: 1px solid rgba(201, 195, 184, 0.22);
+  border-top-color: rgba(180, 165, 138, 0.64);
+  background:
+    linear-gradient(155deg, rgba(18, 18, 21, 0.92) 0%, rgba(8, 8, 10, 0.8) 60%, rgba(12, 10, 12, 0.84) 100%);
+  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.66), inset 0 0 0 1px rgba(255, 255, 255, 0.018), inset 0 0 40px rgba(165, 151, 125, 0.035);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  clip-path: polygon(0.55rem 0, 100% 0, 100% calc(100% - 0.55rem), calc(100% - 0.55rem) 100%, 0 100%, 0 0.55rem);
+  animation: labelFloat 5.4s ease-in-out infinite;
+}
+
+.hand-label[data-side='right'] .hand-label__inner {
+  align-items: flex-end;
+}
+
+.hand-label__inner::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 1.2rem;
+  width: 2.6rem;
+  height: 1px;
+  background: linear-gradient(90deg, var(--bone), transparent);
+  opacity: 0.7;
+}
+
+.hand-label[data-side='right'] .hand-label__inner::before {
+  left: auto;
+  right: 1.2rem;
+  background: linear-gradient(270deg, var(--bone), transparent);
+}
+
+@keyframes labelFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.hand-label__chapter {
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.24em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.hand-label__title {
+  margin-top: 0.25rem;
+  color: var(--bone);
+  font-family: var(--font-display);
+  font-size: clamp(1.06rem, 1.32vw, 1.38rem);
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  line-height: 1.24;
+  text-transform: uppercase;
+  text-shadow: 0 0 24px rgba(236, 230, 218, 0.16);
+}
+
+.hand-label__rule {
+  display: block;
+  width: 2.8rem;
+  height: 1px;
+  margin: 0.6rem 0 0.58rem;
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+
+.hand-label[data-side='right'] .hand-label__rule {
+  background: linear-gradient(270deg, var(--gold), transparent);
+}
+
+.hand-label__desc {
+  color: var(--silver-soft);
+  font-size: clamp(0.94rem, 0.9vw, 1.04rem);
+  font-style: italic;
+  line-height: 1.48;
+}
+
+.hand-label__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  margin-top: 0.68rem;
+  color: var(--bone);
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  letter-spacing: 0.2em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.hand-label__cta .icon {
+  width: 0.82rem;
+  height: 0.82rem;
+}
+
+.hand-label[data-side='right'] .hand-label__cta {
+  flex-direction: row-reverse;
+}
+
+.hand-label[data-side='right'] .hand-label__cta .icon {
+  transform: rotate(180deg);
+}
+
+/* --------------------------------------------------------------------------
+   Mobile / compact touch label + bottom sheet
+   -------------------------------------------------------------------------- */
+
+.hand-tag,
+.hand-sheet {
+  display: none;
+}
+
+.hand-sheet {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 880;
+  padding: 1.35rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(180, 165, 138, 0.52);
+  background:
+    radial-gradient(ellipse 80% 120% at 50% 0%, rgba(108, 29, 37, 0.16), transparent 65%),
+    linear-gradient(180deg, rgba(14, 14, 17, 0.97), rgba(5, 5, 7, 0.99));
+  box-shadow: 0 -28px 70px rgba(0, 0, 0, 0.72);
+  transform: translateY(105%);
+  transition: transform 0.52s var(--ease-out);
+}
+
+.hand-sheet.is-open {
+  display: block;
+  transform: translateY(0);
+}
+
+.hand-sheet__handle {
+  width: 2.6rem;
+  height: 1px;
+  margin: 0 auto 0.85rem;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.hand-sheet__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.3rem;
+}
+
+.hand-sheet__chapter {
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.hand-sheet__close {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin: -0.35rem -0.35rem -0.35rem 0;
+  color: var(--silver-soft);
+}
+
+.hand-sheet__title {
+  color: var(--bone);
+  font-family: var(--font-display);
+  font-size: 1.36rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+.hand-sheet__desc {
+  margin-top: 0.45rem;
+  color: var(--silver-soft);
+  font-size: 1rem;
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.hand-sheet__cta {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+/* --------------------------------------------------------------------------
+   Parallax particles (very light, pure CSS)
+   -------------------------------------------------------------------------- */
+
+.home-dust {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.home-dust i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: rgba(236, 230, 218, 0.55);
+  box-shadow: 0 0 9px 2px rgba(236, 230, 218, 0.28);
+  opacity: 0;
+  animation: dustDrift var(--dur, 15s) linear var(--delay, 0s) infinite;
+}
+
+@keyframes dustDrift {
+  0% { opacity: 0; transform: translate3d(0, 12vh, 0); }
+  15% { opacity: 0.55; }
+  80% { opacity: 0.32; }
+  100% { opacity: 0; transform: translate3d(var(--drift, 20px), -26vh, 0); }
+}
+
+/* --------------------------------------------------------------------------
+   Homepage responsive layout
+   -------------------------------------------------------------------------- */
+
+/* Portrait tablets/phones and short landscape viewports switch to a contained
+   artwork so no hand is ever cropped away. */
+@media (max-aspect-ratio: 1/1), (max-height: 560px) {
+  .home {
+    min-height: 26rem;
+  }
+
+  .scene {
+    top: 1.9rem;
+    left: 50%;
+    width: min(calc(100vw - 1.2rem), calc((100svh - 22rem) * 1.77778), 54rem);
+    min-width: 0;
+    transform: translateX(-50%);
+    transition: none;
+    will-change: auto;
+  }
+
+  .scene__vignette {
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0%, transparent 12%, transparent 88%, rgba(0, 0, 0, 0.32) 100%);
+  }
+
+  .home-stage.has-active-hand .scene__shade {
+    opacity: 0.75;
+  }
+
+  .home-intro {
+    top: 5.65rem;
+    width: min(92vw, 38rem);
+  }
+
+  .home-intro h1 {
+    font-size: clamp(1.26rem, 5.9vw, 2rem);
+    letter-spacing: 0.1em;
+  }
+
+  .home-intro h1 span {
+    display: block;
+  }
+
+  .home-intro__sub {
+    max-width: 34ch;
+    font-size: 0.98rem;
+  }
+
+  .home-instruction {
+    bottom: clamp(1rem, 3.5svh, 2.2rem);
+  }
+
+  .mouse-indicator {
+    display: none;
+  }
+
+  .hand-label {
+    display: none !important;
+  }
+
+  .hand-tag {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 855;
+    display: block;
+    padding: 0.34rem 0.62rem;
+    border: 1px solid rgba(180, 165, 138, 0.5);
+    background: rgba(5, 5, 7, 0.9);
+    color: var(--bone);
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    line-height: 1.6;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .hand-tag.is-visible {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .hand-sheet {
+    display: block;
+    visibility: hidden;
+  }
+
+  .hand-sheet.is-open {
+    visibility: visible;
+  }
+
+  /* Keep tap targets comfortable even when the contained artwork is small. */
+  .hand {
+    min-width: 3.25rem;
+    min-height: 3rem;
+  }
+
+  .hand__aura {
+    inset: -22% -18%;
+    filter: blur(4px);
+  }
+
+  .hand__ring {
+    inset: 2% 6%;
+  }
+
+  .home-dust {
+    display: none;
+  }
+}
+
+@media (max-aspect-ratio: 1/1) and (min-height: 700px) {
+  .scene {
+    top: 7.2rem;
+    width: min(calc(100vw - 1rem), 44rem);
+  }
+}
+
+@media (max-aspect-ratio: 3/4) and (min-height: 720px) {
+  .scene {
+    top: 31svh;
+  }
+
+  .home-intro {
+    top: 13.4svh;
+  }
+
+  .home-intro__eyebrow {
+    margin-bottom: 0.2rem;
+  }
+}
+
+@media (max-height: 560px) and (min-aspect-ratio: 4/3) {
+  .home {
+    min-height: 21rem;
+  }
+
+  .scene {
+    top: 3rem;
+    width: min(calc(100vw - 2rem), calc((100svh - 7.8rem) * 1.77778), 46rem);
+  }
+
+  .home-intro {
+    top: 3.65rem;
+  }
+
+  .home-intro__eyebrow {
+    display: none;
+  }
+
+  .home-intro h1 {
+    margin-top: 0;
+    font-size: clamp(1rem, 4.3svh, 1.4rem);
+    letter-spacing: 0.1em;
+  }
+
+  .home-intro h1 span {
+    display: inline;
+  }
+
+  .home-intro__sub {
+    display: none;
+  }
+
+  .home-instruction {
+    bottom: 0.55rem;
+    gap: 0.3rem;
+  }
+
+  .hand-sheet {
+    right: 0.9rem;
+    bottom: 0.8rem;
+    left: auto;
+    width: min(21rem, 46vw);
+    padding: 0.95rem 1.05rem 1rem;
+    border: 1px solid rgba(180, 165, 138, 0.45);
+  }
+
+  .hand-sheet__title {
+    font-size: 1.06rem;
+  }
+
+  .hand-sheet__desc {
+    margin-top: 0.25rem;
+    font-size: 0.9rem;
+  }
+
+  .hand-sheet__cta {
+    min-height: 2.35rem;
+    margin-top: 0.6rem;
+  }
+}
+
+@media (max-width: 480px) and (max-aspect-ratio: 1/1) {
+  .home-intro__eyebrow {
+    letter-spacing: 0.24em;
+  }
+
+  .home-instruction__text {
+    letter-spacing: 0.26em;
+  }
+}

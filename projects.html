@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Projects — LVLY · Codex Noctis</title>
+  <meta name="description" content="Selected work by LVLY: Project AERIS, Ride Companion, the Uniform Detection System, and commissioned platforms for schools, businesses, and creatives.">
+  <meta name="theme-color" content="#050506">
+  <meta property="og:title" content="The Projects — LVLY · Codex Noctis">
+  <meta property="og:description" content="Work summoned into the world: AI-assisted emergency response, computer vision, and full-stack systems.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
+  <link rel="preload" href="assets/fonts/cinzel-decorative-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/cormorant-garamond-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="projects">
+  <a class="skip-link" href="#main">Skip to the Projects</a>
+  <div id="siteHeader"></div>
+
+  <main id="main" class="chapter-page">
+    <!-- Hero -->
+    <section class="chapter-hero" aria-labelledby="chapterTitle">
+      <div class="container chapter-hero__inner">
+        <div class="chapter-hero__copy">
+          <p class="eyebrow">Chapter II · Folio 02</p>
+          <h1 class="chapter-title" id="chapterTitle">The Projects<span>Work summoned into the world.</span></h1>
+          <p class="lede chapter-lede">Systems built to respond, to connect, and to help — from an AI-assisted emergency platform for a real barangay to commissioned tools for schools, shops, and creatives.</p>
+          <div class="chapter-hero__meta">
+            <span>Development</span>
+            <span>AI &amp; Computer Vision</span>
+            <span>Full-Stack</span>
+          </div>
+        </div>
+        <div class="chapter-hero__sigil" aria-hidden="true">
+          <span class="chapter-hero__sigil-ring"></span>
+          <span class="chapter-hero__sigil-roman">II</span>
+          <span class="chapter-hero__sigil-label">Folio 02</span>
+        </div>
+      </div>
+      <div class="chapter-hero__scroll" aria-hidden="true"><span>Open the collection</span><span>Scroll</span></div>
+    </section>
+
+    <!-- Collection -->
+    <section class="page-section" aria-labelledby="collectionTitle">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <span class="section-head__index" aria-hidden="true">01</span>
+          <div>
+            <p class="eyebrow">The Collection</p>
+            <h2 class="section-title" id="collectionTitle">Built with intent</h2>
+            <p class="section-head__note">Filter by craft. Every entry lists the real stack, the role played, and where the work lives — live demo, source code, or on request.</p>
+          </div>
+        </header>
+
+        <div class="filter-bar" data-reveal>
+          <div class="filter-group" role="group" aria-label="Filter projects" data-filter-group="projects" data-filter-noun="works">
+            <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">All Works <span class="filter-btn__count"></span></button>
+            <button class="filter-btn" type="button" data-filter="systems" aria-pressed="false">Systems <span class="filter-btn__count"></span></button>
+            <button class="filter-btn" type="button" data-filter="ai" aria-pressed="false">AI &amp; Vision <span class="filter-btn__count"></span></button>
+            <button class="filter-btn" type="button" data-filter="commissioned" aria-pressed="false">Commissioned <span class="filter-btn__count"></span></button>
+            <button class="filter-btn" type="button" data-filter="experiments" aria-pressed="false">Experiments <span class="filter-btn__count"></span></button>
+          </div>
+          <p class="filter-result" data-filter-result="projects" aria-live="polite">Showing all works</p>
+        </div>
+
+        <div data-filter-scope="projects">
+          <!-- Flagship builds -->
+          <div data-filter-section>
+            <!-- AERIS -->
+            <article class="project-item" data-categories="systems ai" aria-labelledby="aerisTitle">
+              <div class="project-showcase">
+                <div class="project-showcase__visual">
+                  <div class="project-showcase__cover">
+                    <span class="project-showcase__cover-tag">Flagship · Community Impact</span>
+                    <img src="assets/img/project-aeris-cover.svg" width="1600" height="1000" loading="lazy" decoding="async" alt="Project AERIS concept cover: a watchful camera iris scanning a barangay skyline with fire, smoke, and accident detections.">
+                  </div>
+                  <div class="project-gallery" aria-label="AERIS concept plates">
+                    <button class="gallery-thumb" type="button" data-lightbox data-lightbox-group="aeris" data-full="assets/img/aeris-gallery-1.svg" data-title="Sight — Detection" data-category="Project AERIS · Plate 01" data-desc="Concept plate: fire, smoke, and vehicle-accident detections drawn over a CCTV frame, each with a confidence score. Illustration, not a product screenshot." aria-label="Open concept plate: Sight — Detection">
+                      <img src="assets/img/aeris-gallery-1.svg" width="1200" height="900" loading="lazy" decoding="async" alt="Concept plate showing fire, smoke, and accident detection boxes over a camera frame.">
+                      <span>01 · Sight</span>
+                    </button>
+                    <button class="gallery-thumb" type="button" data-lightbox data-lightbox-group="aeris" data-full="assets/img/aeris-gallery-2.svg" data-title="Chain — Dispatch" data-category="Project AERIS · Plate 02" data-desc="Concept plate: a YOLO detection flows through the AERIS core to Tanod, Chief, and Operator nodes over WebSocket broadcast, ending in the Detected → Verified → Dispatched → Resolved state machine. Illustration, not a product screenshot." aria-label="Open concept plate: Chain — Dispatch">
+                      <img src="assets/img/aeris-gallery-2.svg" width="1200" height="900" loading="lazy" decoding="async" alt="Concept diagram connecting YOLO, AERIS core, Tanod, Chief, Operator, and WebSocket nodes.">
+                      <span>02 · Chain</span>
+                    </button>
+                    <button class="gallery-thumb" type="button" data-lightbox data-lightbox-group="aeris" data-full="assets/img/aeris-gallery-3.svg" data-title="Field — Responders" data-category="Project AERIS · Plate 03" data-desc="Concept plate: a dispatched fire incident on the mobile PWA for Barangay Tanods, shown beside notes on the Electron desktop portal, the mobile PWA, and role-based access. Illustration, not a product screenshot." aria-label="Open concept plate: Field — Responders">
+                      <img src="assets/img/aeris-gallery-3.svg" width="1200" height="900" loading="lazy" decoding="async" alt="Concept phone mock-up showing a dispatched fire incident beside cards describing the desktop portal, mobile PWA, and role-based access.">
+                      <span>03 · Field</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="project-showcase__body">
+                  <span class="project-kicker">Featured Case Study</span>
+                  <h3 class="project-title" id="aerisTitle"><small>AI-Assisted Emergency Response &amp; Incident Surveillance</small>Project AERIS</h3>
+                  <p class="project-sub">Built for Barangay Sampaloc, Apalit, Pampanga.</p>
+                  <p class="project-desc">AERIS turns ordinary CCTV into an early-warning system. An AI service watches camera feeds with YOLOv11 and OpenCV, raises an incident the moment it recognises fire, smoke, or a vehicle accident, and pushes it through the Django backend to every connected operator in real time. Chiefs and operators verify the alert, dispatch responders, and follow it through to resolution — while Tanods receive the dispatch on their phones.</p>
+
+                  <dl class="project-meta">
+                    <div><dt>Role</dt><dd>Developer · Backend, Computer Vision &amp; Frontend Integration</dd></div>
+                    <div><dt>Context</dt><dd>Community emergency response · Barangay Sampaloc</dd></div>
+                    <div><dt>Stack</dt><dd>Python · Django REST Framework · FastAPI · YOLOv11 · OpenCV · React · MySQL · Redis</dd></div>
+                    <div><dt>Status</dt><dd>Live demo &amp; open source</dd></div>
+                  </dl>
+
+                  <ul class="feature-list">
+                    <li>Fire, smoke &amp; vehicle-accident detection with YOLOv11 and OpenCV</li>
+                    <li>Real-time incident creation and broadcast over WebSockets</li>
+                    <li>Dispatch messages and notifications to Barangay Tanods</li>
+                    <li>Role-based portal for CCTV Chief, Operator, and Tanod</li>
+                    <li>Server-enforced incident states: Detected → Verified → Dispatched → Resolved</li>
+                    <li>Electron desktop portal for operators + installable mobile PWA for the field</li>
+                  </ul>
+
+                  <div class="tag-list project-tech" aria-label="Technologies used">
+                    <span class="tag">Python</span>
+                    <span class="tag">Django REST Framework</span>
+                    <span class="tag">FastAPI</span>
+                    <span class="tag">YOLOv11</span>
+                    <span class="tag">OpenCV</span>
+                    <span class="tag">React</span>
+                    <span class="tag">MySQL</span>
+                    <span class="tag">Redis</span>
+                  </div>
+
+                  <div class="project-actions">
+                    <a class="btn btn--primary" href="https://project-aeris-pearl.vercel.app" target="_blank" rel="noopener noreferrer">
+                      <span>View live demo</span>
+                      <svg class="icon icon--arrow" aria-hidden="true" focusable="false"><use href="#icon-arrow-up-right"></use></svg>
+                    </a>
+                    <a class="btn btn--ghost" href="https://github.com/Lvly-00/project-aeris" target="_blank" rel="noopener noreferrer">
+                      <span>Source on GitHub</span>
+                      <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-up-right"></use></svg>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Ride Companion -->
+            <article class="project-item" data-categories="systems" aria-labelledby="rideTitle">
+              <div class="project-showcase project-showcase--reverse">
+                <div class="project-showcase__visual">
+                  <div class="project-showcase__cover">
+                    <span class="project-showcase__cover-tag">Personal Project · Case Study</span>
+                    <img src="assets/img/ride-companion-cover.svg" width="1600" height="1000" loading="lazy" decoding="async" alt="Ride Companion concept cover: a winding road through moonlit mountains with waypoints and a destination pin.">
+                  </div>
+                  <div class="project-gallery" style="grid-template-columns:1fr" aria-label="Ride Companion concept plate">
+                    <button class="gallery-thumb" type="button" data-lightbox data-lightbox-group="ride" data-full="assets/img/ride-companion-gallery-1.svg" data-title="Waypoints — The Route" data-category="Ride Companion · Plate 01" data-desc="Concept plate: a shared trip route with pick-up, meet point, rest stop, and drop-off checkpoints, visible to every companion. Illustration, not a product screenshot." aria-label="Open concept plate: Waypoints — The Route">
+                      <img src="assets/img/ride-companion-gallery-1.svg" width="1200" height="900" loading="lazy" decoding="async" alt="Concept map plate showing a shared route with four named checkpoints.">
+                      <span>01 · Waypoints</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="project-showcase__body">
+                  <span class="project-kicker">Personal Project · In Development</span>
+                  <h3 class="project-title" id="rideTitle"><small>Group travel, minus the guesswork</small>Ride Companion</h3>
+                  <p class="project-sub">Good company for every road.</p>
+                  <p class="project-desc">A companion concept for riders and travellers: plan a trip together, share the route with the people you are meeting, and keep everyone in the loop from pick-up to drop-off. Ride Companion is a personal exploration of product thinking, map-led interfaces, and the small details that make group travel feel effortless.</p>
+
+                  <dl class="project-meta">
+                    <div><dt>Role</dt><dd>Product Designer &amp; Developer</dd></div>
+                    <div><dt>Focus</dt><dd>Trip planning · Shared routes · Companion coordination</dd></div>
+                    <div><dt>Platform</dt><dd>Responsive web application</dd></div>
+                    <div><dt>Status</dt><dd>Case study in progress</dd></div>
+                  </dl>
+
+                  <ul class="feature-list">
+                    <li>Shared route with pick-up, rest-stop, and drop-off waypoints</li>
+                    <li>Trip progress visible to every companion</li>
+                    <li>Calm, map-led interface designed for one-handed use on the road</li>
+                    <li>Planned as a living case study as the build takes shape</li>
+                  </ul>
+
+                  <div class="tag-list project-tech" aria-label="Technologies and disciplines">
+                    <span class="tag">Product Design</span>
+                    <span class="tag">Frontend</span>
+                    <span class="tag">Maps &amp; Location</span>
+                    <span class="tag">Realtime Concepts</span>
+                  </div>
+
+                  <div class="project-actions">
+                    <span class="mono-label">Repository &amp; demo available on request</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Uniform Detection -->
+            <article class="project-item" data-categories="ai systems" aria-labelledby="uniformTitle">
+              <div class="project-showcase">
+                <div class="project-showcase__visual">
+                  <div class="project-showcase__cover">
+                    <span class="project-showcase__cover-tag">Computer Vision · Full-Stack</span>
+                    <img src="assets/img/uniform-detection-cover.svg" width="1600" height="1000" loading="lazy" decoding="async" alt="Uniform Detection concept cover: a detection frame around a shield, collar, and crimson tie.">
+                  </div>
+                  <div class="project-gallery" style="grid-template-columns:repeat(2,1fr)" aria-label="Uniform Detection concept plates">
+                    <button class="gallery-thumb" type="button" data-lightbox data-lightbox-group="uniform" data-full="assets/img/uniform-detection-gallery-1.svg" data-title="The Check — Vision" data-category="Uniform Detection · Plate 01" data-desc="Concept plate: three figures scanned at a gate, two marked compliant and one flagged as non-compliant. Illustration, not a product screenshot." aria-label="Open concept plate: The Check — Vision">
+                      <img src="assets/img/uniform-detection-gallery-1.svg" width="1200" height="900" loading="lazy" decoding="async" alt="Concept plate of three scanned figures with compliance labels.">
+                      <span>01 · The Check</span>
+                    </button>
+                    <button class="gallery-thumb" type="button" data-lightbox data-lightbox-group="uniform" data-full="assets/img/uniform-detection-gallery-2.svg" data-title="The Report — Notify" data-category="Uniform Detection · Plate 02" data-desc="Concept plate: the flow from camera frame to YOLO model, compliance decision, React dashboard, and email notification for non-compliant records. Illustration, not a product screenshot." aria-label="Open concept plate: The Report — Notify">
+                      <img src="assets/img/uniform-detection-gallery-2.svg" width="1200" height="900" loading="lazy" decoding="async" alt="Concept flow diagram from camera frame to email notification.">
+                      <span>02 · The Report</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="project-showcase__body">
+                  <span class="project-kicker">Computer Vision · Collaborative Build</span>
+                  <h3 class="project-title" id="uniformTitle"><small>Automated compliance checks</small>Uniform Detection System</h3>
+                  <p class="project-sub">Seeing compliance without the manual roll call.</p>
+                  <p class="project-desc">A computer-vision system that checks uniform compliance from a camera feed. A YOLO model classifies each detected person, a React interface presents the results, and a Django backend records the findings and sends email notifications when a non-compliant uniform is flagged.</p>
+
+                  <dl class="project-meta">
+                    <div><dt>Role</dt><dd>Contributor · Computer Vision &amp; Full-Stack Development</dd></div>
+                    <div><dt>Context</dt><dd>Collaborative academic project</dd></div>
+                    <div><dt>Stack</dt><dd>Python · YOLO · Django · React · JavaScript</dd></div>
+                    <div><dt>Status</dt><dd>Source available · no public live demo</dd></div>
+                  </dl>
+
+                  <ul class="feature-list">
+                    <li>YOLO-based detection of uniform compliance</li>
+                    <li>React interface for reviewing results</li>
+                    <li>Django backend that records flagged findings</li>
+                    <li>Automated email notifications for non-compliant records</li>
+                  </ul>
+
+                  <div class="tag-list project-tech" aria-label="Technologies used">
+                    <span class="tag">Python</span>
+                    <span class="tag">YOLO</span>
+                    <span class="tag">Django</span>
+                    <span class="tag">React</span>
+                    <span class="tag">JavaScript</span>
+                  </div>
+
+                  <div class="project-actions">
+                    <a class="btn btn--ghost" href="https://github.com/7078-cj/Uniform-Detection" target="_blank" rel="noopener noreferrer">
+                      <span>View source on GitHub</span>
+                      <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-up-right"></use></svg>
+                    </a>
+                    <span class="mono-label">Live demo not publicly hosted</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Commissioned -->
+          <div data-filter-section>
+            <header class="section-head" data-reveal>
+              <span class="section-head__index" aria-hidden="true">02</span>
+              <div>
+                <p class="eyebrow">Commissioned Works</p>
+                <h2 class="section-title">Built for others, shaped by their needs</h2>
+                <p class="section-head__note">Client and commissioned projects — school records, a retail back office, and a photographer's portfolio. Each one started with a real workflow that needed a better way.</p>
+              </div>
+            </header>
+
+            <div class="commission-grid" data-stagger="90">
+              <article class="project-item commission-card" data-categories="commissioned systems">
+                <div class="commission-card__cover">
+                  <img src="assets/img/commission-gmsams.svg" width="1600" height="1000" loading="lazy" decoding="async" alt="GMSAMS concept cover: a gothic academic arch with graduation cap, open book, and grade ledger rows.">
+                </div>
+                <div class="commission-card__body">
+                  <span class="project-kicker">Commission · Education</span>
+                  <h3>GMSAMS</h3>
+                  <p><strong>Grade Management and Academic Monitoring System</strong> for ATEC Technological College Apalit, Inc. (Senior High School). A Laravel 11 API with Sanctum, Horizon, MySQL, and Redis, paired with a React 18 + Vite front end — covering accounts, roles, academic records, and administrative workflows.</p>
+                  <div class="tag-list project-tech">
+                    <span class="tag">Laravel 11</span><span class="tag">React 18</span><span class="tag">MySQL</span><span class="tag">Redis</span>
+                  </div>
+                  <div class="commission-card__links">
+                    <a class="link-arrow" href="https://github.com/Lvly-00/GMSAMS" target="_blank" rel="noopener noreferrer">Source <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-up-right"></use></svg></a>
+                    <span class="mono-label">Live deployment currently offline</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="project-item commission-card" data-categories="commissioned systems">
+                <div class="commission-card__cover">
+                  <img src="assets/img/commission-sleepywears.svg" width="1600" height="1000" loading="lazy" decoding="async" alt="Sleepywears.ph concept cover: a garment on a hanger with a price tag and invoice, inventory, and sales elements.">
+                </div>
+                <div class="commission-card__body">
+                  <span class="project-kicker">Commission · Retail</span>
+                  <h3>Sleepywears.ph</h3>
+                  <p>A business management system for an online clothing store that ran on handwritten invoices and paper order tracking. Built as <strong>Full-Stack Developer</strong> with a React front end and Laravel REST API — automating orders, inventory, sales, gross and net income, and invoice generation.</p>
+                  <div class="tag-list project-tech">
+                    <span class="tag">React</span><span class="tag">Laravel</span><span class="tag">REST API</span><span class="tag">Invoicing</span>
+                  </div>
+                  <div class="commission-card__links">
+                    <a class="link-arrow" href="https://github.com/Lvly-00/Sleepywear-Frontend" target="_blank" rel="noopener noreferrer">Frontend <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-up-right"></use></svg></a>
+                    <a class="link-arrow" href="https://github.com/Lvly-00/Sleepywear-Backend" target="_blank" rel="noopener noreferrer">Backend <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-up-right"></use></svg></a>
+                  </div>
+                </div>
+              </article>
+
+              <article class="project-item commission-card" data-categories="commissioned">
+                <div class="commission-card__cover">
+                  <img src="assets/img/commission-loelskies.svg" width="1600" height="1000" loading="lazy" decoding="async" alt="LOELSKIEE Photography concept cover: a camera aperture beside a strip of photographic frames.">
+                </div>
+                <div class="commission-card__body">
+                  <span class="project-kicker">Commission · Creative Portfolio</span>
+                  <h3>LOELSKIEE Photography</h3>
+                  <p>A photography portfolio website built to let the images lead. A dark, gallery-first React + Vite experience with room for full-screen photographs, considered typography, and a browsing rhythm that stays out of the pictures' way.</p>
+                  <div class="tag-list project-tech">
+                    <span class="tag">React</span><span class="tag">Vite</span><span class="tag">Gallery UI</span><span class="tag">Responsive</span>
+                  </div>
+                  <div class="commission-card__links">
+                    <a class="link-arrow" href="https://github.com/Lvly-00/LOELSKIEE-Photography" target="_blank" rel="noopener noreferrer">Source <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-up-right"></use></svg></a>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Experiments & minor projects -->
+          <div data-filter-section>
+            <header class="section-head" style="margin-top:clamp(2.6rem,5vw,4.4rem)" data-reveal>
+              <span class="section-head__index" aria-hidden="true">03</span>
+              <div>
+                <p class="eyebrow">Side Quests &amp; Experiments</p>
+                <h2 class="section-title">The work that teaches</h2>
+                <p class="section-head__note">Smaller repositories, prototypes, and learning builds — each one a question I wanted to answer by making it.</p>
+              </div>
+            </header>
+
+            <div class="mini-projects">
+              <a class="project-item mini-project" href="https://github.com/Lvly-00/ml-smart-evacuation-system" target="_blank" rel="noopener noreferrer" data-categories="experiments ai" data-reveal>
+                <span class="mini-project__mark" aria-hidden="true">ML</span>
+                <div>
+                  <h3>Smart Evacuation System <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-up-right"></use></svg></h3>
+                  <p>A machine-learning evacuation aid for Barangay Sampaloc that predicts risks and suggests safer routes so residents and authorities can respond faster during emergencies.</p>
+                </div>
+              </a>
+              <a class="project-item mini-project" href="https://github.com/Lvly-00/CTF-Cryptography-Tools" target="_blank" rel="noopener noreferrer" data-categories="experiments" data-reveal style="--reveal-delay:80ms">
+                <span class="mini-project__mark" aria-hidden="true">CTF</span>
+                <div>
+                  <h3>Cryptography Tools <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-up-right"></use></svg></h3>
+                  <p>A Python toolkit assembled around capture-the-flag cryptography challenges — ciphers, encodings, and the problem-solving habits of a competitor.</p>
+                </div>
+              </a>
+              <a class="project-item mini-project" href="https://github.com/Lvly-00/personal-portfolio" target="_blank" rel="noopener noreferrer" data-categories="experiments" data-reveal>
+                <span class="mini-project__mark" aria-hidden="true">3D</span>
+                <div>
+                  <h3>3D Interactive Portfolio <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-up-right"></use></svg></h3>
+                  <p>An immersive virtual room built with React, Three.js, and GSAP — a walkable space showcasing videos, projects, and creative work.</p>
+                </div>
+              </a>
+              <a class="project-item mini-project" href="https://github.com/Lvly-00/project-vault" target="_blank" rel="noopener noreferrer" data-categories="experiments" data-reveal style="--reveal-delay:80ms">
+                <span class="mini-project__mark" aria-hidden="true">PV</span>
+                <div>
+                  <h3>Project Vault <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-up-right"></use></svg></h3>
+                  <p>A curated collection of mini full-stack projects and experimental services — a learning playground for modern web patterns and integrations.</p>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <p class="artifact-note">Project covers and gallery plates on this page are original <strong>concept illustrations</strong> made for this portfolio — not product screenshots. Live links open the deployed projects where available; Ride Companion materials are shared on request.</p>
+      </div>
+    </section>
+
+    <div class="container">
+      <nav class="chapter-pager" id="chapterPager" aria-label="Chapter navigation"></nav>
+    </div>
+  </main>
+
+  <div id="siteFooter"></div>
+
+  <script defer src="assets/js/data.js"></script>
+  <script defer src="assets/vendor/gsap.min.js"></script>
+  <script defer src="assets/js/shell.js"></script>
+  <script defer src="assets/js/pages.js"></script>
+</body>
+</html>
