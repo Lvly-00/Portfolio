@@ -1318,6 +1318,15 @@
   object-position: top center;
 }
 
+/* Uniform Detection — desktop screenshots kept at their native 16:10 frame. */
+.project-gallery--wide {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.project-gallery--wide .gallery-thumb {
+  aspect-ratio: 16 / 10;
+}
+
 /* Sleepywears.ph — three desktop screenshots contained at their mixed ratios. */
 .project-gallery--trio {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1332,13 +1341,17 @@
   object-fit: contain;
 }
 
-/* Uniform Detection — desktop screenshots kept at their native 16:10 frame. */
-.project-gallery--wide {
+/* LOELSKIEE Photography — website screenshots kept at their native 2:1 frame. */
+.project-gallery--site {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.project-gallery--wide .gallery-thumb {
-  aspect-ratio: 16 / 10;
+.project-gallery--site .gallery-thumb {
+  aspect-ratio: 2 / 1;
+}
+
+.project-gallery--site .gallery-thumb img {
+  object-position: top center;
 }
 
 /* Beside the text column there is room to give the Ride Companion app icon a
@@ -1416,6 +1429,28 @@
   gap: clamp(0.9rem, 1.8vw, 1.4rem);
 }
 
+/* Single feature card (LOELSKIEE, Sleepywears) — cover left, copy right. */
+.commission-grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.commission-grid--single .commission-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+}
+
+.commission-grid--single .commission-card__cover {
+  aspect-ratio: auto;
+  min-height: 15rem;
+  border-right: 1px solid var(--line);
+  border-bottom: 0;
+}
+
+.commission-grid--single .commission-card__body {
+  justify-content: center;
+  padding: clamp(1.5rem, 3vw, 2.4rem);
+}
+
 .commission-card {
   display: flex;
   flex-direction: column;
@@ -1468,71 +1503,6 @@
   margin-top: 1rem;
   padding-top: 0.9rem;
   border-top: 1px solid var(--line);
-}
-
-.mini-projects {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 2.4rem;
-  border-top: 1px solid var(--line);
-}
-
-.mini-project {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 1rem;
-  padding: 1.25rem 0;
-  border-bottom: 1px solid var(--line);
-  text-decoration: none;
-  transition: padding-left 0.4s var(--ease-out), background 0.4s ease;
-}
-
-.mini-project:hover {
-  padding-left: 0.7rem;
-  background: linear-gradient(90deg, rgba(201, 195, 184, 0.05), transparent 80%);
-}
-
-.mini-project__mark {
-  display: grid;
-  place-items: center;
-  width: 2.2rem;
-  height: 2.2rem;
-  border: 1px solid var(--line);
-  color: var(--gold);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
-}
-
-.mini-project h3 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--bone);
-  font-family: var(--font-serif);
-  font-size: 1.3rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.mini-project h3 .icon {
-  width: 0.85rem;
-  height: 0.85rem;
-  color: var(--silver-dim);
-  transition: transform 0.3s ease, color 0.3s ease;
-}
-
-.mini-project:hover h3 .icon {
-  color: var(--bone);
-  transform: translate(2px, -2px);
-}
-
-.mini-project p {
-  margin-top: 0.25rem;
-  color: var(--silver-soft);
-  font-size: 0.98rem;
-  line-height: 1.55;
 }
 
 /* --------------------------------------------------------------------------
@@ -3451,6 +3421,10 @@ a.channel-card:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .commission-grid--single {
+    grid-template-columns: 1fr;
+  }
+
   .honor-row {
     grid-template-columns: 2.4rem minmax(0, 1fr) auto;
   }
@@ -3543,9 +3517,19 @@ a.channel-card:hover {
   .commission-grid,
   .trophy-grid,
   .cyber-grid,
-  .service-grid,
-  .mini-projects {
+  .service-grid {
     grid-template-columns: 1fr;
+  }
+
+  .commission-grid--single .commission-card {
+    grid-template-columns: 1fr;
+  }
+
+  .commission-grid--single .commission-card__cover {
+    aspect-ratio: 16 / 10;
+    min-height: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
   }
 
   .trophy-card:first-child {

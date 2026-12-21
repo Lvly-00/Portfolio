@@ -20,18 +20,17 @@
   const FRAME_PARALLEL = 2; // simultaneous image requests while streaming frames
   // The frames keep the same filenames when the artwork is replaced, so the
   // URL carries a version. Bump it here, and in the preloads / inline script
-  // of index.html, whenever Background/frame_*.jpg are swapped: browsers then
-  // fetch the new files instead of reusing their cached copy of the old ones.
+  // of index.html, whenever assets/img/design/background/frame_*.jpg are swapped:
+  // browsers then fetch the new files instead of reusing their cached copy.
   const ARTWORK_VERSION = '3';
 
-  // Full-bleed desktop scenes use the 4K frames in Background/. The contained
-  // layout (portrait, tablet, or short window) never shows the artwork wider
-  // than 54rem, so it streams the 1920×1080 set generated into
+  // Full-bleed desktop scenes use the 4K frames in assets/img/design/background/. The
+  // contained layout (portrait, tablet, or short window) never shows the
+  // artwork wider than 54rem, so it streams the 1920×1080 set generated into
   // assets/img/artwork-compact/ — still sharp there, at roughly a third of
-  // the bytes. Keeping that set under assets/ leaves Background/ for the
-  // original frames only.
+  // the bytes.
   function frameBase(compact) {
-    return compact ? 'assets/img/artwork-compact/' : 'Background/';
+    return compact ? 'assets/img/artwork-compact/' : 'assets/img/design/background/';
   }
 
   const stage = $('.home-stage');
@@ -43,7 +42,6 @@
   const label = $('#handLabel');
   const sheet = $('#handSheet');
   const tag = $('#handTag');
-  const loader = $('#loader');
 
   const chapterById = (id) => data.chapters.find((chapter) => chapter.id === id);
   const handById = (id) => data.hands.find((hand) => hand.id === id);
@@ -540,7 +538,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Parallax, dust and loader
+     Parallax, dust and opening reveal
      ------------------------------------------------------------------------ */
 
   function initParallax() {
@@ -609,19 +607,16 @@
   }
 
   async function revealPage() {
-    const startedAt = performance.now();
-    const minDuration = reduceMotion.matches ? 80 : 820;
     try {
+      // The artwork and the opening thorn transition decode in parallel; the
+      // intro choreography begins as soon as the artwork is paint-ready.
       await Promise.race([art.decode ? art.decode().catch(() => {}) : Promise.resolve(), wait(1600)]);
     } catch (error) {
       // The artwork stays visible even if decode() is unsupported.
     }
-    const remaining = Math.max(0, minDuration - (performance.now() - startedAt));
-    await wait(remaining);
-    if (loader) {
-      loader.classList.add('is-done');
-      window.setTimeout(() => loader.remove(), 1100);
-    }
+    // Let the opening thorn ring part a little before the intro choreography
+    // starts, so the hands and title animate into view rather than behind it.
+    if (!reduceMotion.matches) await wait(420);
     stage.classList.add('is-ready');
     playIntro();
     if (player) player.start();

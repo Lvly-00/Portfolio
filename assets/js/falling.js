@@ -3,7 +3,7 @@
  * LVLY — Falling leaves & blossoms
  * A quiet, site-wide drift of pale leaves and blossoms cut from the
  * "Monochrome Falling Leaves and Blossoms" sheet and packed into
- * assets/img/falling/leaves-atlas.png. Each sprite is a rect on that atlas;
+ * assets/img/design/falling/leaves-atlas.png. Each sprite is a rect on that atlas;
  * the atlas itself is tone-mapped to bone/silver so the dark ink reads on the
  * void background without touching the source artwork.
  *
@@ -16,7 +16,7 @@
 (function () {
   'use strict';
 
-  const ATLAS_SRC = 'assets/img/falling/leaves-atlas.png';
+  const ATLAS_SRC = 'assets/img/design/falling/leaves-atlas.png';
   const ATLAS_W = 1024;
   const ATLAS_H = 580;
 

@@ -14,9 +14,10 @@
   <script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
   <link rel="preload" href="assets/fonts/cinzel-decorative-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/cormorant-garamond-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/img/design/transition/frame_024.jpg" as="image">
   <!-- Artwork URLs carry ?v=3 (see ARTWORK_VERSION in assets/js/home.js). Bump it whenever
-       assets/img/background/frame_*.jpg are replaced so browsers don't keep the old cached frames. -->
-  <link rel="preload" href="assets/img/background/frame_001.jpg?v=3" as="image" fetchpriority="high" media="(min-aspect-ratio: 1001/1000) and (min-height: 561px)">
+       assets/img/design/background/frame_*.jpg are replaced so browsers don't keep the old cached frames. -->
+  <link rel="preload" href="assets/img/design/background/frame_001.jpg?v=3" as="image" fetchpriority="high" media="(min-aspect-ratio: 1001/1000) and (min-height: 561px)">
   <link rel="preload" href="assets/img/artwork-compact/frame_001.jpg?v=3" as="image" fetchpriority="high" media="(max-aspect-ratio: 1/1), (max-height: 560px)">
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/base.css">
@@ -24,7 +25,7 @@
   <noscript>
     <style>
       .scene__art { display: none; }
-      .scene__art-wrap { background: #050506 url("assets/img/background/frame_001.jpg?v=3") center / cover no-repeat; }
+      .scene__art-wrap { background: #050506 url("assets/img/design/background/frame_001.jpg?v=3") center / cover no-repeat; }
       .noscript-nav { position: fixed; left: 50%; bottom: 1.5rem; z-index: 9000; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1rem; padding: .8rem 1rem; background: rgba(5,5,6,.92); border: 1px solid rgba(201,195,184,.3); font-family: monospace; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; width: min(92vw, 46rem); }
       .noscript-nav a { color: #ece6da; }
     </style>
@@ -50,14 +51,14 @@
             draggable="false">
           <script>
             /* Pick the frame set before the browser requests anything: the
-               full-bleed desktop scene uses the 4K frames in assets/img/background/,
+               full-bleed desktop scene uses the 4K frames in assets/img/design/background/,
                the contained layout its 1920×1080 copies in assets/img/artwork-compact/.
                The ?v=3 version must match ARTWORK_VERSION in assets/js/home.js. */
             (function () {
               var art = document.getElementById('sceneArt');
               if (!art) return;
               var contained = window.matchMedia && window.matchMedia('(max-aspect-ratio: 1/1), (max-height: 560px)').matches;
-              art.src = contained ? 'assets/img/artwork-compact/frame_001.jpg?v=3' : 'assets/img/background/frame_001.jpg?v=3';
+              art.src = contained ? 'assets/img/artwork-compact/frame_001.jpg?v=3' : 'assets/img/design/background/frame_001.jpg?v=3';
             })();
           </script>
           <div class="scene__shade" aria-hidden="true"></div>

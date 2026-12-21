@@ -35,7 +35,7 @@ Then visit `http://localhost:4173/`. Deploy by uploading the folder to any stati
 ```   
 index.html              Homepage — artwork, hotspots, hover labels, menu, mobile bottom sheet
 archive.html            Chapter I   — intro, journey, objective, résumé panel
-projects.html           Chapter II  — AERIS, Ride Companion, Uniform Detection, commissions
+projects.html           Chapter II  — 01 AERIS (in progress), 02 commissioned websites, 03 school projects
 sanctum.html            Chapter III — CTF honours, disciplines, training, field notes
 certificates.html       Chapter IV  — filterable gallery of certificates and seminars
 artifacts.html          Chapter V   — filterable lightbox gallery of concept plates
@@ -45,12 +45,17 @@ assets/
   css/                  fonts.css, base.css, home.css, pages.css
   fonts/                Self-hosted WOFF2 (Cinzel Decorative, Cormorant Garamond, IBM Plex Mono)
   img/                  Favicon, generated SVG concept plates, and:
-    background/         Original 24-frame 4K grayscale artwork (untouched)
-    artwork-compact/    Generated 1920×1080 frame copies for the contained portrait/short layout
-    transition/         24-frame thorn-ring sequence played as the page-change transition
+    design/             Atmosphere and transition artwork:
+      background/       Original 24-frame 4K grayscale artwork (untouched)
+      transition/       24-frame thorn-ring sequence played as the page-change transition
                         (and as the homepage opening), with a synthesized sound effect
+      falling/          leaves-atlas.png — bone-toned leaf and blossom sprites for the falling effect
+    website/            Real project screenshots shown on The Projects:
+      aeris/            AERIS dashboard and mobile screenshots
+      uniform-detection/ Uniform Detection admin screenshots
+      loelskiee/        LOELSKIEE Photography website screenshots
+    artwork-compact/    Generated 1920×1080 frame copies for the contained portrait/short layout
     certificates/       Certificate images (JPG) and original PDFs shown on The Certificates (see below)
-    falling/            leaves-atlas.png — bone-toned leaf and blossom sprites for the falling effect
     Monochrome Falling Leaves and Blossoms.png
                         Source sprite sheet (10 blossoms, 50 leaves) the atlas is cut from
   js/                   data.js, certificates.js, shell.js, home.js, pages.js, falling.js
@@ -77,14 +82,14 @@ Open `assets/js/data.js` — it is the single source of truth for chapters, hand
 
 ## Artwork
 
-`assets/img/background/frame_001.jpg` – `frame_024.jpg` are 24 distinct 3840 × 2160 frames of the same original
+`assets/img/design/background/frame_001.jpg` – `frame_024.jpg` are 24 distinct 3840 × 2160 frames of the same original
 artwork and are used exactly as supplied. The homepage shows frame 1 immediately (LCP), then loops
 the frames at roughly 8 fps when idle; the loop pauses on hover/focus, while the menu is open, when
 the tab is hidden, and for visitors who prefer reduced motion. Scene geometry (hotspots, intro text,
 labels) is positioned on a 736:414 stage so coordinates never drift from the hands.
 
 To keep phones and small windows light, `assets/img/artwork-compact/frame_001.jpg` – `frame_024.jpg`
-hold 1920 × 1080 copies of every frame (kept under `assets/` so `assets/img/background/` stays
+hold 1920 × 1080 copies of every frame (kept under `assets/` so `assets/img/design/background/` stays
 exactly as supplied). The scene is full-bleed on wide, tall windows (4K frames) and contained — never wider
 than about 54rem — when the window is portrait or shorter than 561px, and that layout streams the
 compact set instead. Regenerate it after replacing the 4K frames (requires
@@ -94,13 +99,13 @@ compact set instead. Regenerate it after replacing the 4K frames (requires
 New-Item -ItemType Directory -Force assets/img/artwork-compact | Out-Null
 1..24 | ForEach-Object {
   $n = '{0:d3}' -f $_
-  ffmpeg -y -loglevel error -i "assets/img/background/frame_$n.jpg" -vf "scale=1920:1080:flags=lanczos" -q:v 3 "assets/img/artwork-compact/frame_$n.jpg"
+  ffmpeg -y -loglevel error -i "assets/img/design/background/frame_$n.jpg" -vf "scale=1920:1080:flags=lanczos" -q:v 3 "assets/img/artwork-compact/frame_$n.jpg"
 }
 ```
 
 **Replacing the frames:** the files keep the same names, and JPEGs are served with a day-long
 cache header, so a browser that saw an older set would otherwise keep showing it. Every frame URL
-therefore ends in `?v=3`. When you swap `assets/img/background/frame_*.jpg`, regenerate the compact set and
+therefore ends in `?v=3`. When you swap `assets/img/design/background/frame_*.jpg`, regenerate the compact set and
 bump that number in two places — `ARTWORK_VERSION` in `assets/js/home.js` and the `?v=3` in
 `index.html` (two preloads, the no-JavaScript fallback style, and the small inline script that
 sets the first frame). Hard-refresh once (Ctrl+F5) if a tab still shows the previous artwork after
@@ -192,7 +197,7 @@ paths live in `PAPER_DOCS` in `assets/js/pages.js`.
 
 Every page carries a quiet drift of pale monochrome leaves and blossoms. The sprites are cut from
 the uploaded sheet `assets/img/Monochrome Falling Leaves and Blossoms.png` — a 1536 × 1024 sheet of
-10 blossoms and 50 leaves on transparency — and packed into `assets/img/falling/leaves-atlas.png`.
+10 blossoms and 50 leaves on transparency - and packed into `assets/img/design/falling/leaves-atlas.png`.
 The ink in the source is dark (it would vanish on the near-black pages), so each sprite is toned
 toward bone/silver by distance from black (`238 − luminance × 0.92`, with a faint warm tint and the
 original alpha kept), then scaled to at most 120 px (leaf) or 132 px (blossom) and shelf-packed.
@@ -248,11 +253,13 @@ The resulting atlas is 1024 × 580 (about 0.9 MB); its 60 sprite rects are embed
 
 - Contact email (`lovelypintes@gmail.com`) and phone (`0992 955 9256`) come from the uploaded résumé.
   The LinkedIn URL is not yet listed.
-- Concept plates stand in for real screenshots, photos, and renders.
-- The **Ride Companion** case study is written as an in-progress personal concept; repository, demo,
-  and final details are marked “available on request”.
-- GMSAMS and Sleepywears.ph live deployments were offline at the time of writing, so only source
-  links are shown.
+- Project AERIS, Ride Companion, the Uniform Detection System, LOELSKIEE Photography, and
+  Sleepywears.ph use real app and website screenshots (stored under `assets/img/website/`).
+- **Ride Companion** is live on Google Play: its icon and portrait screenshots are pulled from the
+  store listing (`assets/img/ride-companion-icon.png`, `assets/img/ride-companion-shot-1..5.jpg`).
+  If the listing images change, re-download them and keep the same filenames.
+- Sleepywears.ph's live deployment was offline at the time of writing, so only source links are
+  shown. GMSAMS still appears in the contracts ledger but is no longer listed on the projects page.
 - `resume.html` holds two sheets: the Résumé sheet mirrors `assets/Resume.pdf` and the CV sheet
   mirrors `assets/CV.pdf` (La Verdad Christian College, BSIS 4th Year, awards, experience, skills,
   and contact details). If you edit either PDF, update its sheet to match. The GitHub link in the

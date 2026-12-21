@@ -153,9 +153,25 @@
       const veil = document.createElement('div');
       veil.className = 'page-veil';
       veil.setAttribute('aria-hidden', 'true');
-      veil.innerHTML = '<div class="page-veil__inner"><div class="page-veil__sigil"></div><span>lvlypintes</span></div>';
+      veil.innerHTML =
+        '<canvas class="page-veil__canvas"></canvas>' +
+        '<div class="page-veil__dust" aria-hidden="true"></div>';
       document.body.appendChild(veil);
     }
+    // Same drifting dust motes as the homepage, floating over the thorns.
+    const veilDust = $('.page-veil__dust');
+    if (veilDust && !veilDust.childElementCount) {
+      const particles = [
+        [8, 62, 17, 0, 12], [18, 78, 21, 3, -18], [29, 84, 15, 6, 9], [41, 90, 24, 1, -10],
+        [56, 86, 19, 4, 16], [67, 92, 22, 8, -14], [79, 82, 16, 2, 10], [91, 74, 20, 5, -12],
+        [13, 40, 25, 7, 8], [88, 36, 23, 9, -9], [49, 72, 18, 11, 6], [73, 58, 26, 12, -7]
+      ];
+      veilDust.innerHTML = particles
+        .map(([left, top, dur, delay, drift]) =>
+          `<i style="left:${left}%;top:${top}%;--dur:${dur}s;--delay:-${delay}s;--drift:${drift}px"></i>`)
+        .join('');
+    }
+    document.documentElement.classList.add('veil-ready');
 
     // Custom cursor (only shown on fine pointers)
     if (!$('.cursor-orb')) {
@@ -258,6 +274,273 @@
 
   const REVEAL_SELECTOR = 'a[href]';
 
+  // The page transition is a 24-frame hand-drawn thorn ring in
+  // assets/img/design/transition/. Leaving a page plays it forward (black → thorns
+  // cover the whole screen); arriving on a page plays it backward (thorns
+  // part → the new page is revealed). The frames are tiny (~10 KB each), so
+  // they are preloaded once and drawn to a canvas for flicker-free playback.
+  const TRANSITION_BASE = 'assets/img/design/transition/';
+  const TRANSITION_COUNT = 24;
+  const TRANSITION_VERSION = '1';
+  const TRANSITION_LEAVE_MS = 520;
+  const TRANSITION_ENTER_MS = 620;
+
+  // Frame pacing: closing moves off the line immediately (ease-out) so the
+  // thorns start growing the instant a link is clicked and settle on the
+  // closed ring; opening runs at a steady rate while the veil cross-fades.
+  function easeTransition(progress, mode) {
+    if (mode === 'out') return 1 - (1 - progress) * (1 - progress);
+    return progress;
+  }
+  const transitionFrames = [];
+  const transitionReady = [];
+  let transitionStarted = false;
+  let transitionFramesPromise = null;
+
+  function transitionFrameSrc(i) {
+    return `${TRANSITION_BASE}frame_${String(i + 1).padStart(3, '0')}.jpg?v=${TRANSITION_VERSION}`;
+  }
+
+  function loadTransitionFrames() {
+    if (transitionFramesPromise) return transitionFramesPromise;
+    transitionStarted = true;
+    const loads = [];
+    for (let i = 0; i < TRANSITION_COUNT; i += 1) {
+      const img = new Image();
+      img.decoding = 'async';
+      const ready = new Promise((resolve) => {
+        img.onload = () => resolve();
+        img.onerror = () => resolve();
+      });
+      img.src = transitionFrameSrc(i);
+      transitionFrames[i] = img;
+      transitionReady[i] = ready;
+      loads.push(ready);
+    }
+    transitionFramesPromise = Promise.race([
+      Promise.all(loads),
+      new Promise((resolve) => window.setTimeout(resolve, 1400))
+    ]);
+    return transitionFramesPromise;
+  }
+
+  // Resolve as soon as one specific frame is available (or after `ms`), so a
+  // sequence can begin drawing without waiting for all 24 files.
+  function waitForTransitionFrame(index, ms) {
+    loadTransitionFrames();
+    const ready = transitionReady[index] || Promise.resolve();
+    return Promise.race([
+      ready,
+      new Promise((resolve) => window.setTimeout(resolve, ms))
+    ]);
+  }
+
+  function createVeilPlayer(veil) {
+    const canvas = $('.page-veil__canvas', veil);
+    const ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
+    let current = -1;
+    let raf = 0;
+    let token = 0;
+
+    function resize() {
+      if (!ctx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.max(1, Math.round(window.innerWidth * dpr));
+      canvas.height = Math.max(1, Math.round(window.innerHeight * dpr));
+      if (current >= 0) draw(current);
+    }
+
+    function draw(index) {
+      if (!ctx) return false;
+      const img = transitionFrames[index];
+      if (!img || !img.complete || !img.naturalWidth) return false;
+      current = index;
+      const cw = canvas.width;
+      const ch = canvas.height;
+      const scale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+      const w = img.naturalWidth * scale;
+      const h = img.naturalHeight * scale;
+      ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+      return true;
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    function show(index) {
+      if (!draw(index)) {
+        // The exact frame is not ready yet: use the nearest loaded neighbour.
+        for (let step = 1; step < TRANSITION_COUNT; step += 1) {
+          if (draw(Math.min(TRANSITION_COUNT - 1, index + step))) return;
+          if (draw(Math.max(0, index - step))) return;
+        }
+      }
+    }
+
+    /**
+     * Play frames `from` → `to` over `duration` ms. Resolves when the last
+     * frame has been drawn (or immediately if the sequence was interrupted).
+     */
+    function play(from, to, duration, easeMode, onProgress) {
+      if (!ctx) return Promise.resolve();
+      const myToken = ++token;
+      cancelAnimationFrame(raf);
+      const total = Math.max(1, duration);
+      return new Promise((resolve) => {
+        const startedAt = performance.now();
+        const step = (now) => {
+          if (myToken !== token) {
+            resolve();
+            return;
+          }
+          const progress = Math.min(1, (now - startedAt) / total);
+          const eased = easeTransition(progress, easeMode);
+          const index = Math.round(from + (to - from) * eased);
+          show(index);
+          if (onProgress) onProgress(progress);
+          if (progress < 1) {
+            raf = requestAnimationFrame(step);
+          } else {
+            show(to);
+            resolve();
+          }
+        };
+        raf = requestAnimationFrame(step);
+      });
+    }
+
+    function cover(onStart) {
+      // Frame 1 is the near-black starting frame; begin as soon as it is ready
+      // and let the rest stream in behind it.
+      return waitForTransitionFrame(0, 900).then(() => {
+        show(0);
+        if (onStart) onStart();
+        return play(0, TRANSITION_COUNT - 1, TRANSITION_LEAVE_MS, 'out');
+      });
+    }
+
+    function uncover(onStart, onProgress) {
+      // Paint the last frame (ring fully closed) the moment it is available so
+      // the page never peeks through, then part the thorns back to frame 1.
+      return waitForTransitionFrame(TRANSITION_COUNT - 1, 900).then(() => {
+        show(TRANSITION_COUNT - 1);
+        if (onStart) onStart();
+        return play(TRANSITION_COUNT - 1, 0, TRANSITION_ENTER_MS, null, onProgress);
+      });
+    }
+
+    function reset() {
+      token += 1;
+      cancelAnimationFrame(raf);
+      current = -1;
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    return { cover, uncover, reset, draw: show };
+  }
+
+  // Sound effect for the transition, synthesized on the fly (no audio files):
+  // a thorn-brush noise swell that rises as the ring closes and falls as it
+  // parts, underpinned by a low resonant tone and a soft glass bell. It is
+  // independent of the ambient-music toggle. Browsers only allow audio after
+  // a gesture on the current page, so the departing page always sounds and
+  // the arriving page joins in whenever playback is permitted.
+  const transitionSfx = (function createTransitionSfx() {
+    let ctx = null;
+    let master = null;
+    let noise = null;
+
+    function ensure() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!ctx) {
+        try {
+          ctx = new AudioCtx();
+        } catch (error) {
+          return null;
+        }
+        master = ctx.createGain();
+        master.gain.value = 0.55;
+        const compressor = ctx.createDynamicsCompressor();
+        compressor.threshold.value = -14;
+        compressor.ratio.value = 3;
+        master.connect(compressor).connect(ctx.destination);
+        const length = Math.floor(ctx.sampleRate * 1.2);
+        noise = ctx.createBuffer(1, length, ctx.sampleRate);
+        const data = noise.getChannelData(0);
+        let lowpassed = 0;
+        for (let i = 0; i < length; i += 1) {
+          const white = Math.random() * 2 - 1;
+          lowpassed = 0.985 * lowpassed + white * 0.08;
+          data[i] = white * 0.5 + lowpassed * 1.5;
+        }
+      }
+      return ctx;
+    }
+
+    function play(mode) {
+      const c = ensure();
+      if (!c || !master) return;
+      const start = () => {
+        if (c.state !== 'running') return;
+        const now = c.currentTime + 0.01;
+        const closing = mode === 'close';
+        const dur = 0.72;
+
+        // Thorn-brush swell sweeping up while closing, down while opening.
+        const src = c.createBufferSource();
+        src.buffer = noise;
+        src.loop = true;
+        const band = c.createBiquadFilter();
+        band.type = 'bandpass';
+        band.Q.value = 0.85;
+        band.frequency.setValueAtTime(closing ? 300 : 2500, now);
+        band.frequency.exponentialRampToValueAtTime(closing ? 2500 : 300, now + dur);
+        const nGain = c.createGain();
+        nGain.gain.setValueAtTime(0.0001, now);
+        nGain.gain.exponentialRampToValueAtTime(closing ? 0.22 : 0.18, now + dur * 0.55);
+        nGain.gain.exponentialRampToValueAtTime(0.0001, now + dur + 0.14);
+        src.connect(band).connect(nGain).connect(master);
+        src.start(now);
+        src.stop(now + dur + 0.22);
+
+        // Low resonant body rising (close) or falling (open) in pitch.
+        const low = c.createOscillator();
+        low.type = 'sine';
+        low.frequency.setValueAtTime(closing ? 52 : 86, now);
+        low.frequency.exponentialRampToValueAtTime(closing ? 86 : 52, now + dur);
+        const lGain = c.createGain();
+        lGain.gain.setValueAtTime(0.0001, now);
+        lGain.gain.exponentialRampToValueAtTime(0.2, now + dur * 0.5);
+        lGain.gain.exponentialRampToValueAtTime(0.0001, now + dur + 0.26);
+        low.connect(lGain).connect(master);
+        low.start(now);
+        low.stop(now + dur + 0.3);
+
+        // Glassy bell as the ring finishes closing / begins to open.
+        const bellAt = now + dur * 0.72;
+        const freq = closing ? 196 : 293.66;
+        [[1, 1, 1.5], [2.0, 0.28, 0.95], [2.76, 0.12, 0.6]].forEach(([ratio, amp, decay]) => {
+          const osc = c.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.value = freq * ratio;
+          const g = c.createGain();
+          g.gain.setValueAtTime(0.0001, bellAt);
+          g.gain.exponentialRampToValueAtTime(0.1 * amp, bellAt + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, bellAt + decay);
+          osc.connect(g).connect(master);
+          osc.start(bellAt);
+          osc.stop(bellAt + decay + 0.1);
+        });
+      };
+
+      if (c.state === 'running') start();
+      else c.resume().then(start).catch(() => {});
+    }
+
+    return { play };
+  })();
+
   function isInternalNavigation(link, event) {
     if (!link || event.defaultPrevented) return false;
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
@@ -276,40 +559,96 @@
 
   function initTransitions() {
     const veil = $('.page-veil');
-    // Reveal the page by lifting the initial veil.
-    requestAnimationFrame(() => {
+    if (!veil) return;
+    const player = createVeilPlayer(veil);
+    let navigating = false;
+    let entered = false;
+
+    function hideVeil() {
+      veil.style.opacity = '';
+      veil.classList.remove('is-leaving');
+      veil.classList.add('is-clear');
+    }
+
+    function showVeil() {
+      veil.style.opacity = '';
+      veil.classList.remove('is-clear');
+      veil.classList.add('is-leaving');
+    }
+
+    // Leaving: close the thorns over the page, then go to the destination.
+    async function leaveTo(destination) {
+      if (navigating) return;
+      navigating = true;
+      document.body.classList.add('is-leaving');
+      showVeil();
+      if (!reduceMotion.matches) {
+        try {
+          await player.cover(() => transitionSfx.play('close'));
+        } catch (error) { /* navigate anyway */ }
+      }
+      window.location.href = destination;
+    }
+
+    if (reduceMotion.matches) {
+      // Reduced-motion visitors get an ordinary cut between pages instead of
+      // the frame animation and its sound.
       requestAnimationFrame(() => {
-        if (veil) {
-          veil.classList.remove('is-leaving');
-          veil.classList.add('is-clear');
-        }
+        requestAnimationFrame(hideVeil);
       });
-    });
+    } else {
+      // Arriving on any page (homepage included): the ring starts closed and
+      // parts to reveal the page. Start preloading the frames as early as
+      // possible.
+      loadTransitionFrames();
+      if (!entered) {
+        entered = true;
+        // Reveal straight away (no rAF wait): the closed ring is already on
+        // screen from the preloaded CSS frame, so any hold here would read as
+        // a pause between pages. The veil itself fades out during the second
+        // half of the reverse, so the new page emerges as the thorns part
+        // rather than after a dark beat.
+        player
+          .uncover(() => transitionSfx.play('open'), (progress) => {
+            if (navigating) return;
+            const fade = Math.min(1, Math.max(0, (progress - 0.22) / 0.78));
+            veil.style.opacity = String(1 - fade);
+          })
+          .then(() => {
+            // A click may have interrupted the reveal with a new departure:
+            // leave the veil up in that case so the thorn cover stays visible.
+            if (!navigating) hideVeil();
+          });
+      }
+    }
 
     document.addEventListener('click', (event) => {
       const link = event.target.closest(REVEAL_SELECTOR);
       if (!isInternalNavigation(link, event)) return;
+      // Links pointing at the page we are already on (e.g. the brand logo on
+      // the homepage, or the current chapter in the index) must not replay the
+      // whole loading transition — just swallow the click.
+      const url = new URL(link.href, window.location.href);
+      if (url.pathname === window.location.pathname && url.search === window.location.search) {
+        event.preventDefault();
+        return;
+      }
       if (reduceMotion.matches) return; // ordinary navigation for reduced motion
       event.preventDefault();
-      if (document.body.classList.contains('is-leaving')) return;
-      document.body.classList.add('is-leaving');
-      if (veil) {
-        veil.classList.remove('is-clear');
-        veil.classList.add('is-leaving');
-      }
-      const destination = link.href;
-      window.setTimeout(() => {
-        window.location.href = destination;
-      }, 420);
+      leaveTo(link.href);
     });
 
-    window.addEventListener('pageshow', () => {
+    window.addEventListener('pageshow', (event) => {
+      navigating = false;
       document.body.classList.remove('is-leaving');
-      if (veil) {
-        veil.classList.remove('is-leaving');
-        veil.classList.add('is-clear');
+      if (event.persisted) {
+        // Back/forward cache: the old veil state may still be mid-animation.
+        player.reset();
+        hideVeil();
       }
     });
+
+    LVLY.__leaveTo = leaveTo;
   }
 
   /* ------------------------------------------------------------------------
@@ -1164,16 +1503,11 @@
   LVLY.closeMenu = closeMenu;
   LVLY.renderReveals = initReveals;
   LVLY.navigateTo = (href) => {
-    const veil = $('.page-veil');
-    if (reduceMotion.matches || !veil) {
+    if (reduceMotion.matches || typeof LVLY.__leaveTo !== 'function') {
       window.location.href = href;
       return;
     }
-    veil.classList.remove('is-clear');
-    veil.classList.add('is-leaving');
-    window.setTimeout(() => {
-      window.location.href = href;
-    }, 420);
+    LVLY.__leaveTo(href);
   };
 
   if (document.readyState === 'loading') {
