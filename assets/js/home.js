@@ -18,13 +18,20 @@
   const FRAME_INTERVAL = 125; // 8 fps — slow, breathing movement
   const FRAME_WINDOW = 4; // decoded frames kept ready ahead of the one on screen
   const FRAME_PARALLEL = 2; // simultaneous image requests while streaming frames
+  // The frames keep the same filenames when the artwork is replaced, so the
+  // URL carries a version. Bump it here, and in the preloads / inline script
+  // of index.html, whenever Background/frame_*.jpg are swapped: browsers then
+  // fetch the new files instead of reusing their cached copy of the old ones.
+  const ARTWORK_VERSION = '3';
 
   // Full-bleed desktop scenes use the 4K frames in Background/. The contained
   // layout (portrait, tablet, or short window) never shows the artwork wider
-  // than 54rem, so it streams the 1920×1080 set in Background/compact/ —
-  // still sharp there, at roughly a third of the bytes.
+  // than 54rem, so it streams the 1920×1080 set generated into
+  // assets/img/artwork-compact/ — still sharp there, at roughly a third of
+  // the bytes. Keeping that set under assets/ leaves Background/ for the
+  // original frames only.
   function frameBase(compact) {
-    return compact ? 'Background/compact/frame_' : 'Background/frame_';
+    return compact ? 'assets/img/artwork-compact/' : 'Background/';
   }
 
   const stage = $('.home-stage');
@@ -93,6 +100,12 @@
       });
       button.addEventListener('focus', () => {
         state.focusedId = hand.id;
+        // A tap or click focuses the hand as well; in the touch flow the click
+        // handler does the selecting, so leave the visuals and the chime to it
+        // instead of playing the plain hover glint first.
+        let keyboardFocus = true;
+        try { keyboardFocus = button.matches(':focus-visible'); } catch (error) { /* older browsers */ }
+        if (!keyboardFocus && usesTouchFlow()) return;
         // Keyboard focus should reveal the label; pointer focus already has hover.
         if (!state.hoveredId || state.focusedId === hand.id) activate(hand.id, 'focus');
       });
@@ -144,9 +157,17 @@
     const chapter = chapterById(id);
     const button = $(`.hand[data-hand="${id}"]`, hotspots);
     if (!hand || !chapter || !button) return;
+    const changed = state.activeId !== id;
     state.activeId = id;
     setActiveVisual(id);
     if (player) player.setPaused(true);
+
+    // A small magical glint when a hand is hovered or focused (and a richer
+    // one when it is chosen on touch screens). The soundscape handles the
+    // details and stays silent while the visitor has sound switched off.
+    if (changed && window.LVLY && typeof window.LVLY.sparkle === 'function') {
+      window.LVLY.sparkle(source === 'touch' ? 'select' : 'hover');
+    }
 
     if (isCompact()) {
       hideLabel(true);
@@ -350,9 +371,57 @@
     let started = false;
     let preloadTimer = 0;
     let loading = 0;
+    let showing = 0; // index of the visible layer
+    let swapping = false; // the hidden layer is decoding the next frame
+    let swapToken = 0;
+
+    // Two stacked copies of the artwork take turns. The visible one is never
+    // touched while the next frame is fetched and decoded in the hidden one,
+    // then they trade places in a single paint. Re-pointing one <img> at each
+    // new frame left it blank for a moment while the next 4K frame decoded,
+    // which read as a black flicker between frames.
+    const layers = [art];
+    if (art.parentNode) {
+      const buffer = art.cloneNode(false);
+      buffer.removeAttribute('id');
+      buffer.removeAttribute('src');
+      buffer.removeAttribute('fetchpriority');
+      buffer.className = 'scene__art scene__art--layer';
+      buffer.alt = '';
+      buffer.setAttribute('aria-hidden', 'true');
+      art.parentNode.insertBefore(buffer, art.nextSibling);
+      layers.push(buffer);
+    }
 
     function srcFor(i) {
-      return `${base}${String(i + 1).padStart(3, '0')}.jpg`;
+      return `${base}frame_${String(i + 1).padStart(3, '0')}.jpg?v=${ARTWORK_VERSION}`;
+    }
+
+    // Show frame `i` by decoding it on the hidden layer and, once it is ready,
+    // bringing that layer to the front; the old frame stays visible until then.
+    function show(i) {
+      const frontIdx = showing;
+      const backIdx = 1 - frontIdx;
+      const back = layers[backIdx];
+      if (!back) return;
+      const token = ++swapToken;
+      swapping = true;
+      back.src = entries[i].src;
+      const commit = () => {
+        if (token !== swapToken) return;
+        swapping = false;
+        back.classList.add('is-front');
+        layers[frontIdx].classList.remove('is-front');
+        showing = backIdx;
+      };
+      if (typeof back.decode === 'function') {
+        back.decode().then(commit, () => {
+          // Could not be decoded: stop waiting so a later tick can try again.
+          if (token === swapToken) swapping = false;
+        });
+      } else {
+        commit();
+      }
     }
 
     function resetCache() {
@@ -424,9 +493,9 @@
       for (let step = 1; step <= FRAME_COUNT; step += 1) {
         const next = (index + step) % FRAME_COUNT;
         if (entries[next].state === 'ready') {
-          if (next !== index) {
+          if (next !== index && !swapping) {
             index = next;
-            art.src = entries[index].src;
+            show(index);
           }
           pump();
           break;
@@ -438,7 +507,7 @@
     raf = requestAnimationFrame(tick);
 
     return {
-      /** Point the <img> at the right frame set straight away and queue the first few frames. */
+      /** Point the visible layer at the right frame set straight away and queue the first few frames. */
       prepare() {
         if (art.getAttribute('src') !== entries[0].src) art.src = entries[0].src;
         preloadTimer = window.setTimeout(pump, 140);
@@ -448,8 +517,12 @@
         const nextBase = frameBase(compactMedia.matches);
         if (nextBase === base) return;
         base = nextBase;
+        swapToken += 1;
+        swapping = false;
         resetCache();
-        art.src = entries[0].src;
+        // Decode the new set's first frame on the hidden layer and bring it
+        // forward when ready, so the old frame stays up until then.
+        show(0);
         preloadTimer = window.setTimeout(pump, 140);
       },
       start() {
@@ -593,7 +666,7 @@
     player = createFramePlayer();
     if (reduceMotion.matches) {
       // Keep the first frame as a still artwork for reduced-motion visitors.
-      art.src = `${frameBase(compactMedia.matches)}frame_001.jpg`;
+      art.src = `${frameBase(compactMedia.matches)}frame_001.jpg?v=${ARTWORK_VERSION}`;
     } else {
       player.prepare();
     }

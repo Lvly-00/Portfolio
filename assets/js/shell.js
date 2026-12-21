@@ -67,7 +67,7 @@
           <span class="brand__sub">Digital Creator / Developer</span>
         </a>
         <div class="header-actions">
-          <button class="chrome-btn" type="button" data-sound-toggle aria-pressed="false" aria-label="Enable ambient music" title="Ambient music — gothic choir, wind &amp; leaves">
+          <button class="chrome-btn" type="button" data-sound-toggle aria-pressed="false" aria-label="Enable ambient music" title="Ambient music — gothic choir, wind, leaves &amp; hand chimes">
             <span data-sound-icon>${icon('icon-volume-off')}</span>
             <span class="chrome-btn__slash" aria-hidden="true"></span>
           </button>
@@ -136,7 +136,7 @@
             <nav class="site-footer__nav" aria-label="Footer" data-reveal style="--reveal-delay:100ms">
               <a href="index.html">Entrance</a>
               ${data.chapters.map((chapter) => `<a href="${chapter.href}">${chapter.title.replace(/^The /, '')}</a>`).join('')}
-              <a href="assets/LVLY-CV.txt" download>CV · TXT</a>
+              <a href="assets/CV.pdf" download>CV · PDF</a>
             </nav>
           </div>
           <div class="site-footer__bottom">
@@ -651,6 +651,106 @@
       leafAt = at + 1.0 + Math.random() * 3.0;
     }
 
+    // ------------------------------------------------------------------------
+    // Sparkle — a tiny magical "glint" triggered by hovering, focusing, or
+    // choosing a hand. It is not part of the loop: it only sounds while the
+    // visitor has the soundscape switched on, and it runs through the same
+    // bell bus and cathedral reverb so it rings into the choir rather than
+    // sitting on top of it.
+    // ------------------------------------------------------------------------
+
+    const GLINTS = {
+      // Hover: a quick rising run of glassy notes in D major pentatonic, high
+      // and airy — the sound of a mote of light catching the web.
+      hover: { notes: [1174.66, 1396.91, 1760.0, 2349.32, 2793.83], count: 4, step: 0.085, peak: 0.27, decay: 0.5, air: 0.09, body: 0 },
+      // Touch select: one more note, a little lower and longer, with a soft
+      // low body so choosing a hand feels like a small bell being struck.
+      select: { notes: [587.33, 880.0, 1174.66, 1396.91, 1760.0, 2349.32], count: 6, step: 0.07, peak: 0.3, decay: 0.66, air: 0.11, body: 0.2 }
+    };
+    let lastGlint = -1;
+
+    function sparkle(kind) {
+      if (!playing || !ctx || ctx.state !== 'running' || document.hidden || !bellBus) return false;
+      const now = ctx.currentTime;
+      // A quick pass of the pointer across several hands should not stack
+      // glints on top of each other.
+      if (lastGlint >= 0 && now - lastGlint < 0.11) return false;
+      lastGlint = now;
+
+      const isSelect = kind === 'select';
+      const preset = isSelect ? GLINTS.select : GLINTS.hover;
+      // Hover varies its opening note so repeated hovers do not sound identical.
+      const start = isSelect ? 0 : Math.floor(Math.random() * 2);
+
+      for (let i = 0; i < preset.count; i += 1) {
+        const freq = preset.notes[Math.min(preset.notes.length - 1, start + i)];
+        const at = now + 0.015 + i * preset.step + Math.random() * 0.014;
+        const gain = preset.peak * (1 - i * 0.09);
+        const decay = preset.decay + i * 0.045;
+        // Two partials per note: the fundamental and a quiet inharmonic
+        // overtone (×2.76) — the same ratio that makes struck glass and a
+        // music-box tooth glitter.
+        [[1, 1], [2.76, 0.24]].forEach(([mult, weight]) => {
+          const osc = ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq * mult, at);
+          // A tiny upward scoop as the note lights up.
+          osc.frequency.exponentialRampToValueAtTime(freq * mult * 1.004, at + 0.05);
+          const env = ctx.createGain();
+          env.gain.setValueAtTime(0.0001, at);
+          env.gain.exponentialRampToValueAtTime(gain * weight, at + 0.007);
+          env.gain.exponentialRampToValueAtTime(0.0001, at + 0.007 + decay);
+          osc.connect(env);
+          if (ctx.createStereoPanner) {
+            const pan = ctx.createStereoPanner();
+            pan.pan.value = (i % 2 === 0 ? -1 : 1) * (0.18 + i * 0.05);
+            env.connect(pan).connect(bellBus);
+          } else {
+            env.connect(bellBus);
+          }
+          osc.start(at);
+          osc.stop(at + 0.02 + decay);
+        });
+      }
+
+      // A breath of filtered noise: a tiny wisp of air lifting with the notes.
+      const airLength = 0.24;
+      const airStart = now + 0.01;
+      const airBuffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * airLength), ctx.sampleRate);
+      const airData = airBuffer.getChannelData(0);
+      for (let i = 0; i < airData.length; i += 1) airData[i] = Math.random() * 2 - 1;
+      const air = ctx.createBufferSource();
+      air.buffer = airBuffer;
+      const airBand = ctx.createBiquadFilter();
+      airBand.type = 'bandpass';
+      airBand.Q.value = 1.1;
+      airBand.frequency.setValueAtTime(2600, airStart);
+      airBand.frequency.exponentialRampToValueAtTime(7200, airStart + airLength);
+      const airGain = ctx.createGain();
+      airGain.gain.setValueAtTime(0.0001, airStart);
+      airGain.gain.exponentialRampToValueAtTime(preset.air, airStart + 0.04);
+      airGain.gain.exponentialRampToValueAtTime(0.0001, airStart + airLength);
+      air.connect(airBand).connect(airGain).connect(bellBus);
+      air.start(airStart);
+      air.stop(airStart + airLength);
+
+      // The select glint gets a soft low body so choosing feels weightier.
+      if (preset.body > 0) {
+        const bodyStart = now + 0.01;
+        const body = ctx.createOscillator();
+        body.type = 'sine';
+        body.frequency.setValueAtTime(293.66, bodyStart);
+        const bodyGain = ctx.createGain();
+        bodyGain.gain.setValueAtTime(0.0001, bodyStart);
+        bodyGain.gain.exponentialRampToValueAtTime(preset.body, bodyStart + 0.04);
+        bodyGain.gain.exponentialRampToValueAtTime(0.0001, bodyStart + 0.9);
+        body.connect(bodyGain).connect(bellBus);
+        body.start(bodyStart);
+        body.stop(bodyStart + 0.95);
+      }
+      return true;
+    }
+
     function build() {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return false;
@@ -718,6 +818,7 @@
       chordStep = 0;
       bellStep = 0;
       sequenceOrigin = 0;
+      lastGlint = -1;
     }
 
     function schedule() {
@@ -825,7 +926,7 @@
       }
     });
 
-    return { start, stop, isPlaying: () => playing };
+    return { start, stop, sparkle, isPlaying: () => playing };
   }
 
   function initSound() {
@@ -833,11 +934,15 @@
     if (!buttons.length) return;
     const ambient = createAmbient();
 
+    // Hovering, focusing, or choosing a hand plays a short magical glint on
+    // the homepage. It is silent while the soundscape is off.
+    LVLY.sparkle = (kind) => ambient.sparkle(kind === 'select' ? 'select' : 'hover');
+
     function paint(on) {
       buttons.forEach((button) => {
         button.setAttribute('aria-pressed', String(on));
         button.setAttribute('aria-label', on ? 'Mute ambient music' : 'Enable ambient music');
-        button.title = on ? 'Mute ambient music — gothic choir, wind & leaves' : 'Ambient music — gothic choir, wind & leaves';
+        button.title = on ? 'Mute ambient music — gothic choir, wind, leaves & hand chimes' : 'Ambient music — gothic choir, wind, leaves & hand chimes';
         const slot = button.querySelector('[data-sound-icon]');
         if (slot) slot.innerHTML = icon(on ? 'icon-volume' : 'icon-volume-off');
       });

@@ -96,7 +96,7 @@
     linkedin: '', // add the real LinkedIn URL when ready
     facebook: 'https://www.facebook.com/lovely.pintes.2024',
     instagram: 'https://www.instagram.com/_lv_ly/',
-    resumeText: 'assets/LVLY-CV.txt',
+    resumeText: 'assets/CV.pdf',
     framework: '24 frames · 736 × 414 · original grayscale artwork'
   };
 

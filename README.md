@@ -9,7 +9,7 @@ step, no bundler, no external CDNs.
 
 | Hand (artwork position) | Chapter | Page |
 | --- | --- | --- |
-| Top-left | I · The Archive | `archive.html` (+ `resume.html`, `assets/LVLY-CV.txt`) |
+| Top-left | I · The Archive | `archive.html` (+ `resume.html`, `assets/CV.pdf`) |
 | Top-right | II · The Projects | `projects.html` |
 | Mid-right | III · The Cyber Sanctum | `sanctum.html` |
 | Mid-left | IV · The Laboratory | `laboratory.html` |
@@ -32,7 +32,7 @@ Then visit `http://localhost:4173/`. Deploy by uploading the folder to any stati
 
 ## Structure
 
-```
+```   
 index.html              Homepage — artwork, hotspots, hover labels, menu, mobile bottom sheet
 archive.html            Chapter I   — intro, journey, objective, résumé panel
 projects.html           Chapter II  — AERIS, Ride Companion, Uniform Detection, commissions
@@ -42,14 +42,14 @@ artifacts.html          Chapter V   — filterable lightbox gallery of concept p
 contracts.html          Chapter VI  — services, experience ledger, contact form, channels
 resume.html             Printable résumé dossier (Print / Save as PDF)
 Background/             Original 24-frame 4K grayscale artwork (untouched)
-  compact/              Generated 1920×1080 copies used by the contained (portrait/short) layout
 assets/
   css/                  fonts.css, base.css, home.css, pages.css
   fonts/                Self-hosted WOFF2 (Cinzel Decorative, Cormorant Garamond, IBM Plex Mono)
-  img/                  Favicon + generated SVG concept plates
+  img/                  Favicon, generated SVG concept plates, and artwork-compact/ (generated
+                        1920×1080 frame copies for the contained portrait/short layout)
   js/                   data.js, shell.js, home.js, pages.js
   vendor/gsap.min.js    GSAP 3.12.5 (self-hosted)
-  LVLY-CV.txt           Plain-text CV for download
+  CV.pdf                Uploaded CV (PDF, 3 pages) for download
 scripts/
   generate-art.mjs      Regenerates every SVG concept plate (no dependencies)
 ```
@@ -76,19 +76,28 @@ the frames at roughly 8 fps when idle; the loop pauses on hover/focus, while the
 the tab is hidden, and for visitors who prefer reduced motion. Scene geometry (hotspots, intro text,
 labels) is positioned on a 736:414 stage so coordinates never drift from the hands.
 
-To keep phones and small windows light, `Background/compact/frame_001.jpg` – `frame_024.jpg` hold
-1920 × 1080 copies of every frame. The scene is full-bleed on wide, tall windows (4K frames) and
-contained — never wider than about 54rem — when the window is portrait or shorter than 561px, and
-that layout streams the compact set instead. Regenerate it after replacing the 4K frames (requires
+To keep phones and small windows light, `assets/img/artwork-compact/frame_001.jpg` – `frame_024.jpg`
+hold 1920 × 1080 copies of every frame (kept under `assets/` so `Background/` stays exactly as
+supplied). The scene is full-bleed on wide, tall windows (4K frames) and contained — never wider
+than about 54rem — when the window is portrait or shorter than 561px, and that layout streams the
+compact set instead. Regenerate it after replacing the 4K frames (requires
 [ffmpeg](https://ffmpeg.org/)):
 
 ```powershell
-New-Item -ItemType Directory -Force Background/compact | Out-Null
+New-Item -ItemType Directory -Force assets/img/artwork-compact | Out-Null
 1..24 | ForEach-Object {
   $n = '{0:d3}' -f $_
-  ffmpeg -y -loglevel error -i "Background/frame_$n.jpg" -vf "scale=1920:1080:flags=lanczos" -q:v 4 "Background/compact/frame_$n.jpg"
+  ffmpeg -y -loglevel error -i "Background/frame_$n.jpg" -vf "scale=1920:1080:flags=lanczos" -q:v 3 "assets/img/artwork-compact/frame_$n.jpg"
 }
 ```
+
+**Replacing the frames:** the files keep the same names, and JPEGs are served with a day-long
+cache header, so a browser that saw an older set would otherwise keep showing it. Every frame URL
+therefore ends in `?v=3`. When you swap `Background/frame_*.jpg`, regenerate the compact set and
+bump that number in two places — `ARTWORK_VERSION` in `assets/js/home.js` and the `?v=3` in
+`index.html` (two preloads, the no-JavaScript fallback style, and the small inline script that
+sets the first frame). Hard-refresh once (Ctrl+F5) if a tab still shows the previous artwork after
+the version is bumped.
 
 The player streams the loop instead of downloading all 24 frames up front: it keeps two requests
 in flight and a short runway of decoded frames (four ahead of the one on screen), and drops frames
@@ -114,8 +123,8 @@ generator and rerun it.
 
 - `resume.html` — on-screen dossier with a **Print / Save as PDF** button (print styles hide the site
   chrome and output a clean A4 sheet). `resume.html?print=1` opens the print dialog automatically.
-- `assets/LVLY-CV.txt` — plain-text CV served by the download buttons on The Archive, The Contracts,
-  and the résumé page.
+- `assets/CV.pdf` - the uploaded CV PDF served by the download buttons on The Archive, The Contracts,
+  the résumé page, and the footer link. To replace it, overwrite `assets/CV.pdf` with the new file.
 
 Both should be reviewed for accuracy before sharing; nothing in them is auto-generated from the site.
 
@@ -132,9 +141,15 @@ Both should be reviewed for accuracy before sharing; nothing in them is auto-gen
   (`lvly:soundscape`) for the tab, so when the next chapter opens the button stays lit and the
   soundscape returns automatically if the browser allows it, otherwise on the visitor's first click
   or key press. Turning sound off fades out and closes the audio context after a moment; switching
-  tabs suspends and resumes it. The mix is tuned by level and spectrum measurements and has not
-  been auditioned by ear — adjust `SOUND_LEVEL` and the per-layer gains in `assets/js/shell.js`
-  (`createAmbient`) to taste.
+  tabs suspends and resumes it. While the soundscape is on, hovering or keyboard-focusing a hand on
+  the homepage plays a short magical glint (a quick rising run of glassy notes with a breath of
+  air, sent through the same bell bus and cathedral reverb); tapping a hand on touch screens plays
+  a slightly longer, fuller “select” glint instead. Glints are rate-limited so sweeping the pointer
+  across several hands does not stack them, and they are silent while sound is muted. They are
+  defined by `GLINTS` inside `createAmbient` in `assets/js/shell.js`, called from `activate()` in
+  `assets/js/home.js`. The mix is tuned by level and spectrum measurements and has not been
+  auditioned by ear — adjust `SOUND_LEVEL`, `GLINTS`, and the per-layer gains in
+  `assets/js/shell.js` (`createAmbient`) to taste.
 - **Fullscreen:** uses the browser Fullscreen API on supporting browsers.
 - **Contact form:** validates fields, saves a session draft, and composes a `mailto:` message in the
   visitor's email app. Nothing is sent to or stored on a server; there is no third-party form service.
@@ -150,4 +165,5 @@ Both should be reviewed for accuracy before sharing; nothing in them is auto-gen
 - GMSAMS and Sleepywears.ph live deployments were offline at the time of writing, so only source
   links are shown.
 - Résumé details (institution, dates, exact job titles) are kept general where they were not
-  confirmed — review `resume.html` and `assets/LVLY-CV.txt` before publishing.
+  confirmed - review `resume.html` and `assets/CV.pdf` before publishing. `assets/CV.pdf` is the
+  uploaded CV; the on-screen `resume.html` sheet is separate and should be reviewed against it.
