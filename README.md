@@ -168,7 +168,11 @@ top of that file repeats these steps and the `categories` map lists the availabl
   `Résumé` / `CV` tabs (or click the peeking edge) to bring either sheet to the front. The
   **Download** button follows the sheet in front: `assets/Resume.pdf` ("Download Résumé · PDF") or
   `assets/CV.pdf` ("Download CV · PDF"). `?doc=cv` opens with the CV in front (also works with
-  `&print=1`); the URL is kept in sync as you switch.
+  `&print=1`); the URL is kept in sync as you switch. Each switch between Résumé and CV plays a
+  short synthesized paper-flip sound (`paperFlipSfx` in `assets/js/pages.js`), built from WebAudio
+  nodes on the fly — band-passed noise for the riffle, scattered crackles for the paper edge, and a
+  soft landing puff. A different sweep is used going back to the Résumé, rapid clicks are
+  rate-limited, and landing on the page with `?doc=cv` stays silent.
   - Résumé sheet mirrors `assets/Resume.pdf`: Education, Awards & Achievements, Experience, Skills.
   - CV sheet mirrors `assets/CV.pdf`: Education, full Awards & Achievements (including listers),
     Seminars & Certifications, all three experience blocks, and the eight skill groups.
@@ -202,7 +206,9 @@ paths live in `PAPER_DOCS` in `assets/js/pages.js`.
   defined by `GLINTS` inside `createAmbient` in `assets/js/shell.js`, called from `activate()` in
   `assets/js/home.js`. The mix is tuned by level and spectrum measurements and has not been
   auditioned by ear — adjust `SOUND_LEVEL`, `GLINTS`, and the per-layer gains in
-  `assets/js/shell.js` (`createAmbient`) to taste.
+  `assets/js/shell.js` (`createAmbient`) to taste. Like the page-transition sound, the paper-flip
+  sound on the résumé page's sheet switch is independent of the ambient-music toggle: it plays on
+  the gesture that turns the sheet.
 - **Fullscreen:** uses the browser Fullscreen API on supporting browsers.
 - **Contact form:** validates fields, saves a session draft, and composes a `mailto:` message in the
   visitor's email app. Nothing is sent to or stored on a server; there is no third-party form service.

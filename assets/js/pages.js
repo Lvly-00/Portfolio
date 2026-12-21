@@ -602,6 +602,172 @@
     }
   };
 
+  /* Paper-flip sound effect for the sheet switch.
+     A short synthesized riffle: a band of noise that opens as the sheet lifts
+     and closes as it settles, a scatter of crisp crackles for the paper's
+     edge, airier high noise as the leaf turns, and a soft low puff as it
+     lands. Nothing is downloaded — like the page-transition sound in
+     shell.js, it is built from WebAudio nodes on the fly and starts only
+     from the click, tap, or key press that switches the sheet, which is the
+     gesture browsers require before audio may play. */
+
+  const paperFlipSfx = (function createPaperFlipSfx() {
+    let ctx = null;
+    let master = null;
+    let noise = null;
+    let lastAt = 0;
+
+    function ensure() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!ctx) {
+        try {
+          ctx = new AudioCtx();
+        } catch (error) {
+          return null;
+        }
+        master = ctx.createGain();
+        master.gain.value = 0.5;
+        const compressor = ctx.createDynamicsCompressor();
+        compressor.threshold.value = -18;
+        compressor.knee.value = 12;
+        compressor.ratio.value = 3;
+        master.connect(compressor).connect(ctx.destination);
+        // A second and a half of white noise, reused for every layer.
+        const length = Math.floor(ctx.sampleRate * 1.5);
+        noise = ctx.createBuffer(1, length, ctx.sampleRate);
+        const data = noise.getChannelData(0);
+        for (let i = 0; i < length; i += 1) data[i] = Math.random() * 2 - 1;
+      }
+      return ctx;
+    }
+
+    function connectOut(c, node, pan) {
+      if (c.createStereoPanner) {
+        const panner = c.createStereoPanner();
+        panner.pan.value = pan;
+        node.connect(panner).connect(master);
+      } else {
+        node.connect(master);
+      }
+    }
+
+    // One tiny grain of band-passed noise: the dry tick of a page edge.
+    function grain(c, at, peak, seconds, pan) {
+      const src = c.createBufferSource();
+      src.buffer = noise;
+      src.loop = true;
+      const band = c.createBiquadFilter();
+      band.type = 'bandpass';
+      band.Q.value = 1.3;
+      band.frequency.value = 2300 + Math.random() * 2600;
+      const gain = c.createGain();
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(peak, at + 0.006 + Math.random() * 0.007);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + seconds);
+      src.connect(band).connect(gain);
+      connectOut(c, gain, pan);
+      src.start(at, Math.random());
+      src.stop(at + seconds + 0.04);
+    }
+
+    function play(direction) {
+      // A rapid double-switch should not stack riffles on top of each other.
+      const stamp = Date.now();
+      if (stamp - lastAt < 120) return false;
+      const c = ensure();
+      if (!c || !master) return false;
+      lastAt = stamp;
+
+      const run = () => {
+        if (c.state !== 'running') return;
+        const now = c.currentTime + 0.012;
+        const back = direction === 'back';
+        const dur = 0.5 + Math.random() * 0.1;
+        const lift = now + dur * (0.34 + Math.random() * 0.08);
+
+        // The riffle: a wide band that opens as the sheet lifts and closes as
+        // it settles — quick to rise, slower to fall. Going back sweeps from
+        // a slightly higher start so the two directions sound a little apart.
+        const src = c.createBufferSource();
+        src.buffer = noise;
+        src.loop = true;
+        src.playbackRate.value = 0.92 + Math.random() * 0.16;
+        const body = c.createBiquadFilter();
+        body.type = 'bandpass';
+        body.Q.value = 0.72;
+        body.frequency.setValueAtTime(back ? 1080 : 820, now);
+        body.frequency.exponentialRampToValueAtTime(back ? 2250 : 2850, lift);
+        body.frequency.exponentialRampToValueAtTime(back ? 1450 : 1150, now + dur);
+        const floor = c.createBiquadFilter();
+        floor.type = 'highpass';
+        floor.frequency.value = 420;
+        const swish = c.createGain();
+        swish.gain.setValueAtTime(0.0001, now);
+        swish.gain.exponentialRampToValueAtTime(0.19 + Math.random() * 0.04, now + 0.055);
+        swish.gain.exponentialRampToValueAtTime(0.085, lift);
+        swish.gain.exponentialRampToValueAtTime(0.0001, now + dur + 0.06);
+        src.connect(floor).connect(body).connect(swish);
+        connectOut(c, swish, back ? 0.12 : -0.12);
+        src.start(now);
+        src.stop(now + dur + 0.1);
+
+        // An airier top band: the page edge sliding past as the leaf turns.
+        const air = c.createBufferSource();
+        air.buffer = noise;
+        air.loop = true;
+        air.playbackRate.value = 1.08 + Math.random() * 0.2;
+        const airBand = c.createBiquadFilter();
+        airBand.type = 'bandpass';
+        airBand.Q.value = 0.9;
+        airBand.frequency.setValueAtTime(1700, now);
+        airBand.frequency.exponentialRampToValueAtTime(5200, lift + 0.04);
+        airBand.frequency.exponentialRampToValueAtTime(2900, now + dur);
+        const airGain = c.createGain();
+        airGain.gain.setValueAtTime(0.0001, now);
+        airGain.gain.exponentialRampToValueAtTime(0.085, now + dur * 0.3);
+        airGain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.8);
+        air.connect(airBand).connect(airGain);
+        connectOut(c, airGain, back ? -0.2 : 0.2);
+        air.start(now);
+        air.stop(now + dur);
+
+        // Scattered crackles: the dry flutter running along the paper's edge.
+        const grains = 7 + Math.floor(Math.random() * 4);
+        for (let i = 0; i < grains; i += 1) {
+          const at = now + 0.03 + Math.random() * dur * 0.72;
+          const seconds = 0.02 + Math.random() * 0.04;
+          grain(c, at, 0.05 + Math.random() * 0.075, seconds, Math.random() * 1.1 - 0.55);
+        }
+
+        // The landing: a soft low puff of displaced air and one last tick.
+        const puffAt = now + dur * 0.78;
+        const puff = c.createBufferSource();
+        puff.buffer = noise;
+        puff.loop = true;
+        const low = c.createBiquadFilter();
+        low.type = 'lowpass';
+        low.frequency.value = 520;
+        low.Q.value = 0.5;
+        const puffGain = c.createGain();
+        puffGain.gain.setValueAtTime(0.0001, puffAt);
+        puffGain.gain.exponentialRampToValueAtTime(0.11, puffAt + 0.03);
+        puffGain.gain.exponentialRampToValueAtTime(0.0001, puffAt + 0.16);
+        puff.connect(low).connect(puffGain);
+        connectOut(c, puffGain, 0);
+        puff.start(puffAt);
+        puff.stop(puffAt + 0.2);
+        grain(c, now + dur * 0.82, 0.07, 0.03, back ? -0.18 : 0.18);
+      };
+
+      if (c.state === 'running') run();
+      else c.resume().then(run).catch(() => {});
+      return true;
+    }
+
+    return { play };
+  })();
+
   function initPaperStack() {
     const root = $('[data-paper-stack]');
     if (!root) return;
@@ -629,7 +795,13 @@
     function setActive(doc, options) {
       const opts = options || {};
       if (!PAPER_DOCS[doc]) doc = 'resume';
+      const previous = root.dataset.active;
+      const changing = opts.animate !== false && !!previous && previous !== doc;
       root.dataset.active = doc;
+      // Turning to the other sheet gets a paper-flip riffle to match the rise
+      // animation; landing on the page (?doc=cv) or re-selecting the sheet
+      // already in front stays silent.
+      if (changing) paperFlipSfx.play(previous === 'cv' ? 'back' : 'forward');
 
       tabs.forEach((tab) => {
         const selected = tab.dataset.docTab === doc;
