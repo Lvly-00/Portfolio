@@ -64,7 +64,7 @@
       <header class="site-header${isHome ? ' site-header--home' : ''}" id="lvly-header">
         <a class="brand" href="index.html" aria-label="LVLY — return to the entrance">
           <span class="brand__mark">LVLY</span>
-          <span class="brand__sub">Digital Creator / Developer</span>
+          <span class="brand__sub">Artist / Developer</span>
         </a>
         <div class="header-actions">
           <button class="chrome-btn" type="button" data-sound-toggle aria-pressed="false" aria-label="Enable ambient music" title="Ambient music — gothic choir, wind, leaves &amp; hand chimes">

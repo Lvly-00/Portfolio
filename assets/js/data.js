@@ -87,7 +87,7 @@
   const site = {
     brand: 'LVLY',
     name: 'Lovely',
-    role: 'Digital Creator / Developer',
+    role: 'Artist / Developer',
     location: 'Philippines',
     philosophy: 'Effort never betrays you.',
     email: 'lovelypintes@gmail.com',

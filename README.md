@@ -1,6 +1,6 @@
 # LVLY — Codex Noctis
 
-A dark-gothic, multi-page portfolio for **Lovely Heart Pintes (LVLY)**, Digital Creator / Developer.
+A dark-gothic, multi-page portfolio for **Lovely Heart Pintes (LVLY)**, Artist / Developer.
 The homepage is an interactive artwork: six skeletal hands are invisible hotspots that open the six
 chapters of the portfolio. Everything is dependency-free static HTML, CSS, and JavaScript — no build
 step, no bundler, no external CDNs.
