@@ -727,6 +727,32 @@
   line-height: 1.68;
 }
 
+/* Contracts — a ledger timeline with wider categorical phases and title-only
+   entries, each carrying its date or context on a quiet line beneath. */
+.timeline--ledger::before {
+  left: 9.9rem;
+}
+
+.timeline--ledger .timeline__item {
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  padding-bottom: clamp(1.5rem, 2.6vw, 2.2rem);
+}
+
+.timeline--ledger .timeline__marker {
+  left: 9.52rem;
+}
+
+.timeline__note {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--silver-dim);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  line-height: 1.7;
+  text-transform: uppercase;
+}
+
 .objective-card {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -3669,6 +3695,18 @@ a.channel-card:hover {
 
   .timeline__marker {
     top: 0.35rem;
+    left: 0;
+  }
+
+  .timeline--ledger::before {
+    left: 0.38rem;
+  }
+
+  .timeline--ledger .timeline__item {
+    grid-template-columns: 1fr;
+  }
+
+  .timeline--ledger .timeline__marker {
     left: 0;
   }
 
