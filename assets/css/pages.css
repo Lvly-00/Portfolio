@@ -1917,11 +1917,51 @@
    THE CERTIFICATES
    -------------------------------------------------------------------------- */
 
+/* The gallery hangs on a burgundy damask wall. The wallpaper is painted on a
+   ::before layer behind the frames: the tile repeats edge to edge at 240px
+   (its native size), a warm light falls from above, and a soft vignette sits
+   around the edges so it reads as a lit wall rather than flat paper. The
+   layer is masked top and bottom, so the damask melts into the dark page
+   underneath instead of stopping at a hard line. */
 .page-section--wall {
-  padding: clamp(1.4rem, 3vw, 2.6rem) 0 clamp(3.5rem, 7vw, 6rem);
+  --wall-fade-top: clamp(3.25rem, 6.5vw, 6rem);
+  --wall-fade-bottom: clamp(3.75rem, 7.5vw, 6.5rem);
+  position: relative;
+  padding: clamp(2.75rem, 5.5vw, 5rem) 0 clamp(4rem, 8vw, 7rem);
+}
+
+.page-section--wall::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: #2a0709;
+  background-image:
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 190, 140, 0.15), transparent 62%),
+    radial-gradient(105% 100% at 50% 42%, transparent 42%, rgba(0, 0, 0, 0.5) 100%),
+    url("../img/certificates/burgundy-damask-tile.png");
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-position: center top, center, center;
+  background-size: auto, auto, 240px 240px;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 var(--wall-fade-top),
+    #000 calc(100% - var(--wall-fade-bottom)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 var(--wall-fade-top),
+    #000 calc(100% - var(--wall-fade-bottom)),
+    transparent 100%
+  );
 }
 
 .cert-wall {
+  position: relative;
+  z-index: 1;
   padding-inline: clamp(0.45rem, 1.1vw, 1.15rem);
 }
 
