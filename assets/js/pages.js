@@ -70,10 +70,6 @@
       labels[token] || String(token).replace(/[-_]+/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
     const tokensOf = (item) =>
       (Array.isArray(item.categories) ? item.categories : [item.categories]).filter(Boolean).map(String);
-    const safeHref = (value) => {
-      const href = String(value || '').trim();
-      return /^(https?:|mailto:|assets\/|[\w./-]+\.pdf($|[?#]))/i.test(href) ? href : '';
-    };
 
     if (!items.length) {
       if (empty) empty.hidden = false;
@@ -101,67 +97,183 @@
       ].join('');
     }
 
-    const sealPlate = (item, number) => `
-      <div class="cert-plate" aria-hidden="true">
-        <span class="cert-plate__seal">${escapeHtml(number)}</span>
-        <span class="cert-plate__kicker">Certificate</span>
-        <span class="cert-plate__title">${escapeHtml(item.title || 'Untitled Certificate')}</span>
-        <span class="cert-plate__issuer">${escapeHtml(item.issuer || '')}</span>
-      </div>`;
+    // Each certificate has its own rank and frame style. Higher-value entries
+    // (champions and course completions) get larger tiles and richer frames;
+    // lower-value ones (a short Excel project, participation, webinars) stay small.
+    const TIERS = {
+      'api-security-fundamentals-25': 'laurel',
+      'api-documentation-best-practices': 'laurel',
+      'ai-application-exploitability': 'laurel',
+      'cisco-cybersecurity-defense-analyst': 'laurel',
+      'getting-started-with-microsoft-excel': 'simple',
+      'seen-2026-cyber-rumble': 'laurel',
+      'psite-ircite-2026-short-animation': 'champion',
+      'hackforgov-2025-first-runner-up': 'laurel',
+      'regional-cyber-conference-2025-champion': 'champion',
+      'hackercup-2026': 'simple',
+      'central-luzon-ctf-2026': 'classic',
+      'hackforgov-2025-participation': 'simple',
+      'regional-cyber-conference-2025-participation': 'simple',
+      'trend-micro-uctf-preliminary': 'simple',
+      'dont-make-it-easy-for-them-webinar': 'simple',
+      'piccon-2026': 'simple',
+      'cybersecurity-awareness-seminar': 'simple'
+    };
+    const TIER_SIZE = { champion: 'xl', laurel: 'lg', classic: 'md', simple: 'sm' };
 
+    // The wall shows only the framed scans. Titles, dates, and descriptions
+    // stay on the lightbox trigger for accessibility and the full-size view.
     grid.innerHTML = items
-      .map((item, index) => {
-        const number = pad(index + 1);
+      .map((item) => {
         const tokens = tokensOf(item);
         const label = tokens.map(labelFor).join(' · ');
         const title = item.title || 'Untitled Certificate';
         const issuer = item.issuer || '';
         const date = item.date || '';
         const description = item.description || '';
-        const link = safeHref(item.link);
         const image = String(item.image || '').trim();
         const desc = [issuer, date].filter(Boolean).join(' · ') + (description ? `. ${description}` : '');
         const category = [label, date].filter(Boolean).join(' · ');
+        const tier = TIERS[item.id] || 'classic';
+        const size = TIER_SIZE[tier];
         const frame = image
           ? `<button class="cert-card__frame" type="button" data-lightbox data-lightbox-group="certificates" data-full="${escapeHtml(image)}" data-title="${escapeHtml(title)}" data-category="${escapeHtml(category)}" data-desc="${escapeHtml(desc)}" aria-label="Open certificate: ${escapeHtml(title)}">
-              <img src="${escapeHtml(image)}" alt="Certificate: ${escapeHtml(title)}" loading="lazy" decoding="async">
+              <img src="${escapeHtml(image)}" alt="Certificate: ${escapeHtml(title)}" decoding="async">
               <span class="cert-card__expand" aria-hidden="true">${icon('icon-expand')}</span>
             </button>`
-          : `<div class="cert-card__frame cert-card__frame--seal">${sealPlate(item, number)}</div>`;
+          : '<div class="cert-card__frame cert-card__frame--empty" aria-hidden="true"></div>';
         return `
-          <article class="cert-card" data-reveal data-categories="${escapeHtml(tokens.join(' '))}">
+          <article class="cert-card cert-card--${size}" data-cert-id="${escapeHtml(item.id || '')}" data-frame="${tier}" data-reveal data-categories="${escapeHtml(tokens.join(' '))}">
             ${frame}
-            <div class="cert-card__body">
-              <div class="cert-card__top">
-                <span class="cert-card__no">No. ${number}</span>
-                ${label ? `<span class="cert-card__tag">${escapeHtml(label)}</span>` : ''}
-              </div>
-              <h3 class="cert-card__title">${escapeHtml(title)}</h3>
-              ${issuer ? `<p class="cert-card__issuer">${escapeHtml(issuer)}</p>` : ''}
-              <div class="cert-card__foot">
-                ${date ? `<span class="cert-card__date">${escapeHtml(date)}</span>` : '<span></span>'}
-                ${link ? `<a class="cert-card__link" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">View credential ${icon('icon-arrow')}</a>` : ''}
-              </div>
-            </div>
           </article>`;
       })
       .join('');
 
-    // A missing or broken scan falls back to the engraved seal plate, so the
-    // card stays intact and never shows a broken-image icon.
+    // A missing or broken scan falls back to an empty framed slot, so the
+    // wall never shows a broken-image icon.
     $$('img', grid).forEach((img) => {
       img.addEventListener(
         'error',
         () => {
           const frame = img.closest('.cert-card__frame');
-          const card = img.closest('.cert-card');
-          if (!frame || !card) return;
-          const index = $$('.cert-card', grid).indexOf(card);
-          frame.outerHTML = `<div class="cert-card__frame cert-card__frame--seal">${sealPlate(items[index] || {}, pad(index + 1))}</div>`;
+          if (!frame) return;
+          frame.outerHTML = '<div class="cert-card__frame cert-card__frame--empty" aria-hidden="true"></div>';
+          scheduleLayout();
         },
         { once: true }
       );
     });
+
+    // Compose the Thorn Rose frame overlay around each card at its current size.
+    const drawFrames = (cards) => {
+      const frames = window.LVLY_FRAMES;
+      if (!frames) return;
+      cards.forEach((card) => {
+        if (card.classList.contains('is-filtered')) return;
+        const btn = card.querySelector('.cert-card__frame');
+        if (!btn) return;
+        const w = Math.round(btn.clientWidth);
+        const h = Math.round(btn.clientHeight);
+        if (!w || !h) return;
+        const stamp = `${w}x${h}`;
+        if (btn.dataset.frameSize === stamp && btn.querySelector('.cert-card__frame-art')) return;
+        btn.dataset.frameSize = stamp;
+        const svg = frames.buildSvg(w, h, card.dataset.certId || card.dataset.frame, card.dataset.frame || 'classic');
+        const old = btn.querySelector('.cert-card__frame-art');
+        if (old) old.outerHTML = svg;
+        else btn.insertAdjacentHTML('afterbegin', svg);
+      });
+    };
+
+    // Masonry wall: tiles keep their scan's proportions, step between small,
+    // medium, large, and extra-large widths by rank, and are packed into the
+    // shortest free slot (least wasted gap first) so the collage fills the
+    // full width without a centred column or gaps.
+    const SIZE_SPANS = {
+      desktop: { xl: 10, lg: 8, md: 6, sm: 4 },
+      tablet: { xl: 6, lg: 5, md: 4, sm: 3 }
+    };
+    let frameId = 0;
+    const spanOf = (card, map) => {
+      if (card.classList.contains('cert-card--xl')) return map.xl;
+      if (card.classList.contains('cert-card--lg')) return map.lg;
+      if (card.classList.contains('cert-card--md')) return map.md;
+      return map.sm;
+    };
+    const layoutWall = () => {
+      frameId = 0;
+      const cards = $$('.cert-card', grid);
+      if (window.matchMedia('(max-width: 719px)').matches) {
+        cards.forEach((card) => {
+          card.style.removeProperty('position');
+          card.style.removeProperty('width');
+          card.style.removeProperty('left');
+          card.style.removeProperty('top');
+        });
+        grid.style.removeProperty('height');
+        window.requestAnimationFrame(() => drawFrames(cards));
+        return;
+      }
+      const tablet = window.matchMedia('(max-width: 1100px)').matches;
+      const columns = tablet ? 14 : 24;
+      const map = tablet ? SIZE_SPANS.tablet : SIZE_SPANS.desktop;
+      const gap = parseFloat(window.getComputedStyle(grid).columnGap) || 12;
+      const width = grid.clientWidth;
+      const columnWidth = (width - gap * (columns - 1)) / columns;
+      const active = cards.filter((card) => !card.classList.contains('is-filtered'));
+
+      active.forEach((card) => {
+        const span = spanOf(card, map);
+        card.style.position = 'absolute';
+        card.style.width = `${columnWidth * span + gap * (span - 1)}px`;
+        card.style.left = '0px';
+        card.style.top = '0px';
+      });
+
+      const heights = active.map((card) => card.getBoundingClientRect().height);
+      const bottoms = new Array(columns).fill(0);
+      let wallHeight = 0;
+
+      active.forEach((card, index) => {
+        const span = spanOf(card, map);
+        let bestX = 0;
+        let bestY = Infinity;
+        let bestWaste = Infinity;
+        for (let x = 0; x <= columns - span; x += 1) {
+          let y = 0;
+          for (let k = x; k < x + span; k += 1) if (bottoms[k] > y) y = bottoms[k];
+          let waste = 0;
+          for (let k = x; k < x + span; k += 1) waste += y - bottoms[k];
+          const lower = y < bestY - 0.5;
+          const sameRow = Math.abs(y - bestY) <= 0.5;
+          if (lower || (sameRow && (waste < bestWaste - 0.5 || (Math.abs(waste - bestWaste) <= 0.5 && x < bestX)))) {
+            bestY = y;
+            bestX = x;
+            bestWaste = waste;
+          }
+        }
+        card.style.left = `${bestX * (columnWidth + gap)}px`;
+        card.style.top = `${bestY}px`;
+        const bottom = bestY + heights[index] + gap;
+        for (let k = bestX; k < bestX + span; k += 1) bottoms[k] = bottom;
+        if (bottom - gap > wallHeight) wallHeight = bottom - gap;
+      });
+
+      grid.style.height = `${Math.ceil(wallHeight)}px`;
+      drawFrames(active);
+    };
+    const scheduleLayout = () => {
+      if (!frameId) frameId = window.requestAnimationFrame(layoutWall);
+    };
+
+    $$('img', grid).forEach((img) => {
+      if (img.complete) return;
+      img.addEventListener('load', scheduleLayout, { once: true });
+    });
+    window.addEventListener('resize', scheduleLayout);
+    window.addEventListener('lvly:filter', scheduleLayout);
+    window.addEventListener('load', scheduleLayout);
+    scheduleLayout();
   }
 
   /* ------------------------------------------------------------------------
@@ -214,6 +326,8 @@
           const suffix = token === 'all' ? '' : ` · ${labelOf(activeButton)}`;
           result.textContent = `Showing ${pad(shown)} of ${pad(items.length)} ${noun}${suffix}`;
         }
+        // Let the certificate wall re-pack after a filter change.
+        window.dispatchEvent(new CustomEvent('lvly:filter'));
         // If the lightbox is open on a now-hidden plate, move to a visible one.
         if (window.LVLY_LIGHTBOX && window.LVLY_LIGHTBOX.isOpen()) window.LVLY_LIGHTBOX.refresh();
       };
