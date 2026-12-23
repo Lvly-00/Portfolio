@@ -137,7 +137,7 @@
         const tier = TIERS[item.id] || 'classic';
         const size = TIER_SIZE[tier];
         const frame = image
-          ? `<button class="cert-card__frame" type="button" data-lightbox data-lightbox-group="certificates" data-full="${escapeHtml(image)}" data-title="${escapeHtml(title)}" data-category="${escapeHtml(category)}" data-desc="${escapeHtml(desc)}" aria-label="Open certificate: ${escapeHtml(title)}">
+          ? `<button class="cert-card__frame" type="button" data-lightbox data-lightbox-group="certificates" data-frame="${tier}" data-full="${escapeHtml(image)}" data-title="${escapeHtml(title)}" data-category="${escapeHtml(category)}" data-desc="${escapeHtml(desc)}" aria-label="Open certificate: ${escapeHtml(title)}">
               <img src="${escapeHtml(image)}" alt="Certificate: ${escapeHtml(title)}" decoding="async">
               <span class="cert-card__expand" aria-hidden="true">${icon('icon-expand')}</span>
             </button>`
@@ -360,7 +360,10 @@
           ${icon('icon-close')}
         </button>
         <div class="lightbox__stage" data-lightbox-backdrop>
-          <img class="lightbox__image" data-lightbox-image alt="" decoding="async">
+          <div class="lightbox__plate" data-lightbox-plate>
+            <img class="lightbox__image" data-lightbox-image alt="" decoding="async">
+            <div class="cert-card__frame-art" data-lightbox-art aria-hidden="true"></div>
+          </div>
           <div class="lightbox__player" data-lightbox-player hidden>
             <iframe data-lightbox-iframe title="" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
           </div>
@@ -381,6 +384,9 @@
     document.body.appendChild(box);
 
     const image = $('[data-lightbox-image]', box);
+    const plate = $('[data-lightbox-plate]', box);
+    const art = $('[data-lightbox-art]', box);
+    const meta = $('.lightbox__meta', box);
     const player = $('[data-lightbox-player]', box);
     const iframe = $('[data-lightbox-iframe]', box);
     const category = $('[data-lightbox-category]', box);
@@ -405,12 +411,49 @@
       return {
         src: el.dataset.full || (img && img.getAttribute('src')) || el.getAttribute('href') || '',
         video: el.dataset.video || '',
+        frame: el.dataset.frame || '',
         alt: (img && img.getAttribute('alt')) || el.dataset.title || '',
         title: el.dataset.title || (img && img.getAttribute('alt')) || 'Untitled',
         category: el.dataset.category || '',
         desc: el.dataset.desc || ''
       };
     };
+
+    // Certificates open inside the same Thorn Rose frame as the wall, scaled to
+    // fill the window. The plate keeps the frame artwork's opening proportions
+    // around the scan; the artwork itself is re-composed at the plate's size.
+    const FRAME_INSET = (window.LVLY_FRAMES && window.LVLY_FRAMES.INSET) || { x: 0.0996, top: 0.1157, bottom: 0.1032 };
+
+    function sizePlate() {
+      const frames = window.LVLY_FRAMES;
+      const tier = plate.dataset.frame;
+      if (!frames || !tier || !image.naturalWidth || !image.naturalHeight) return;
+      const style = window.getComputedStyle(box);
+      const padX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      const padY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+      const reserve = meta.offsetHeight + 8;
+      const availW = Math.max(200, box.clientWidth - padX);
+      const availH = Math.max(200, box.clientHeight - padY - reserve);
+      const openW = 1 - FRAME_INSET.x * 2;
+      const heightPerWidth = openW / (image.naturalWidth / image.naturalHeight) + FRAME_INSET.top + FRAME_INSET.bottom;
+      const w = Math.floor(Math.max(160, Math.min(availW, 1500, availH / heightPerWidth)));
+      const h = Math.round(w * heightPerWidth);
+      plate.style.width = `${w}px`;
+      plate.style.padding = `${(w * FRAME_INSET.top).toFixed(2)}px ${(w * FRAME_INSET.x).toFixed(2)}px ${(w * FRAME_INSET.bottom).toFixed(2)}px`;
+      art.innerHTML = frames.buildSvg(w, h, 'lightbox', tier);
+    }
+
+    function clearPlate() {
+      box.classList.remove('is-framed');
+      plate.removeAttribute('data-frame');
+      plate.style.removeProperty('width');
+      plate.style.removeProperty('padding');
+      art.innerHTML = '';
+    }
+
+    image.addEventListener('load', () => {
+      if (box.classList.contains('is-framed')) sizePlate();
+    });
 
     function stopVideo() {
       player.hidden = true;
@@ -431,12 +474,22 @@
         if (iframe.getAttribute('src') !== info.video) iframe.src = info.video;
         iframe.title = `${info.title} — video player`;
         box.setAttribute('aria-label', 'Video player');
+        clearPlate();
       } else {
         stopVideo();
         image.hidden = false;
         image.src = info.src;
         image.alt = info.alt;
-        box.setAttribute('aria-label', 'Plate preview');
+        if (info.frame) {
+          // Certificates: framed and text-free, filling the window.
+          if (!box.classList.contains('is-framed')) box.classList.add('is-framed');
+          plate.dataset.frame = info.frame;
+          box.setAttribute('aria-label', 'Certificate preview');
+          sizePlate();
+        } else {
+          clearPlate();
+          box.setAttribute('aria-label', 'Plate preview');
+        }
       }
       category.textContent = info.category;
       title.textContent = info.title;
@@ -536,6 +589,10 @@
       } else {
         trapFocus(event);
       }
+    });
+
+    window.addEventListener('resize', () => {
+      if (open && box.classList.contains('is-framed')) sizePlate();
     });
 
     window.LVLY_LIGHTBOX = { isOpen: () => open, refresh, close };
